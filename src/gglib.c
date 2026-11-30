@@ -524,6 +524,9 @@ void ggPolygonStrip(float_t *par_x, float_t *par_y, uint32_t par_number)
             }
             else
             {
+                loc_indicies[0] = loc_indicies[1];
+                loc_indicies[1] = loc_indicies[2];
+                loc_indicies[2]++;
                 gg_context.indicies[gg_context.indicies_number] = loc_indicies[0];
                 gg_context.indicies_number++;
                 gg_context.indicies[gg_context.indicies_number] = loc_indicies[1];
@@ -537,17 +540,6 @@ void ggPolygonStrip(float_t *par_x, float_t *par_y, uint32_t par_number)
             /*nothing to do*/
         }
         loc_count++;
-
-        if(loc_count >= 3)
-        {
-            loc_indicies[0]++;
-            loc_indicies[1]++;
-            loc_indicies[2]++;
-        }
-        else
-        {
-            /*nothing to do*/
-        }
     }
 
     return;
@@ -619,50 +611,71 @@ void ggPartialCircleFilled(float_t par_x, float_t par_y, float_t par_radius, flo
 void ggRingFilled(float_t par_x, float_t par_y, float_t par_inner_radius, float_t par_outer_radius)
 {
     uint32_t loc_segments_number;
-    static float_t loc_x[K_MAX_CIRCLE_SEGMENTS + 2];
-    static float_t loc_y[K_MAX_CIRCLE_SEGMENTS + 2];
+    static float_t loc_x[2 * (K_MAX_CIRCLE_SEGMENTS + 2)];
+    static float_t loc_y[2 * (K_MAX_CIRCLE_SEGMENTS + 2)];
     float_t loc_angle;
-    uint32_t i;
+    uint32_t i,j;
 
     loc_segments_number = ggCalculateCircleSegments(par_outer_radius, 1.0f);
 
     loc_angle = 2.0f * 3.1415926f / loc_segments_number;
 
-    loc_x[0] = par_x + par_inner_radius; //cos 1
-    loc_y[0] = par_y; // sin 0
-
-    for(i = 0; i < loc_segments_number; i++)
+    i = 0;
+    j = 0;
+    while(i < loc_segments_number)
     {
-        if(i % 2 == 0)
+        //first triangle of segment
+        if (i == 0)
         {
-            loc_x[i + 1] = par_x + par_outer_radius * cosf(loc_angle * i);
-            loc_y[i + 1] = par_y + par_outer_radius * sinf(loc_angle * i);
+            loc_x[j] = par_x + par_outer_radius * cosf(loc_angle * i);
+            loc_y[j] = par_y + par_outer_radius * sinf(loc_angle * i);
+            j++;
+            loc_x[j] = par_x + par_inner_radius * cosf(loc_angle * i);
+            loc_y[j] = par_y + par_inner_radius * sinf(loc_angle * i);
+            j++;
+            i++;
+            loc_x[j] = par_x + par_outer_radius * cosf(loc_angle * (i+1));
+            loc_y[j] = par_y + par_outer_radius * sinf(loc_angle * (i+1));
+            j++;
         }
         else
         {
-            loc_x[i + 1] = par_x + par_inner_radius * cosf(loc_angle * i);
-            loc_y[i + 1] = par_y + par_inner_radius * sinf(loc_angle * i);
+            if(j % 2 != 0)
+            {
+                loc_x[j] = par_x + par_inner_radius * cosf(loc_angle * i);
+                loc_y[j] = par_y + par_inner_radius * sinf(loc_angle * i);
+                i++;
+            }
+            else
+            {
+                loc_x[j] = par_x + par_outer_radius * cosf(loc_angle * i);
+                loc_y[j] = par_y + par_outer_radius * sinf(loc_angle * i);
+            }
+            j++;
         }
     }
-    
-    i++;
 
-    if(i % 2 != 0)
+    i = 0;
+    if(j % 2 != 0)
     {
-        loc_x[i] = par_x + par_outer_radius;
-        loc_y[i] = par_y;
-        loc_x[i + 1] = par_x + par_inner_radius;
-        loc_y[i + 1] = par_y;
+        loc_x[j] = par_x + par_outer_radius * cosf(loc_angle * i);
+        loc_y[j] = par_y + par_outer_radius * sinf(loc_angle * i);
+        j++;
+        loc_x[j] = par_x + par_inner_radius * cosf(loc_angle * i);
+        loc_y[j] = par_y + par_inner_radius * sinf(loc_angle * i);
     }
     else
     {
-        loc_x[i] = par_x + par_inner_radius;
-        loc_y[i] = par_y;
-        loc_x[i + 1] = par_x + par_outer_radius;
-        loc_y[i + 1] = par_y;
-    }
+        loc_x[j] = par_x + par_inner_radius * cosf(loc_angle * i);
+        loc_y[j] = par_y + par_inner_radius * sinf(loc_angle * i);
+        j++;
+        loc_x[j] = par_x + par_outer_radius * cosf(loc_angle * i);
+        loc_y[j] = par_y + par_outer_radius * sinf(loc_angle * i);
+    }     
+    j++;
 
-    ggPolygonStrip(loc_x, loc_y, loc_segments_number + 2);
+
+    ggPolygonStrip(loc_x, loc_y, j);
 
     return;
 }

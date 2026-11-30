@@ -10,7 +10,7 @@ void draw(T_CONTEXT *par_context) {
     int32_t i;
 
     ggSetWidth (2);
-    
+ /*   
     for (i=0; i < 10; i++)
     {
         ggColor(255, 128 +10*i, 0, 255);
@@ -37,11 +37,13 @@ void draw(T_CONTEXT *par_context) {
 
     ggArc(200,200,100,0,180);
 
-    //ggPartialCircle(50, 0, 100, 0, 90);
 
     ggPartialCircleFilled(50, 0, 100, 0, 90);
 
+*/
 
+    ggColor(255, 255, 255, 255);
+    
     ggRingFilled(-200,0,50,100);
 
     ggDrawArrays();
