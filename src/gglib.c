@@ -622,7 +622,7 @@ void ggRingFilled(float_t par_x, float_t par_y, float_t par_inner_radius, float_
 
     i = 0;
     j = 0;
-    while(i < loc_segments_number)
+    while(i < loc_segments_number + 1) /* +1 for finished segment */
     {
         if(j % 2 != 0)
         {
@@ -637,25 +637,6 @@ void ggRingFilled(float_t par_x, float_t par_y, float_t par_inner_radius, float_
         }
         j++;
     }
-
-    i = 0;
-    if(j % 2 != 0)
-    {
-        loc_x[j] = par_x + par_inner_radius * cosf(loc_angle * i);
-        loc_y[j] = par_y + par_inner_radius * sinf(loc_angle * i);
-        j++;
-        loc_x[j] = par_x + par_outer_radius * cosf(loc_angle * i);
-        loc_y[j] = par_y + par_outer_radius * sinf(loc_angle * i);
-    }
-    else
-    {
-        loc_x[j] = par_x + par_outer_radius * cosf(loc_angle * i);
-        loc_y[j] = par_y + par_outer_radius * sinf(loc_angle * i);
-        j++;
-        loc_x[j] = par_x + par_inner_radius * cosf(loc_angle * i);
-        loc_y[j] = par_y + par_inner_radius * sinf(loc_angle * i);
-    }     
-    j++;
 
     ggPolygonStrip(loc_x, loc_y, j);
 
