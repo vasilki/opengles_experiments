@@ -624,35 +624,18 @@ void ggRingFilled(float_t par_x, float_t par_y, float_t par_inner_radius, float_
     j = 0;
     while(i < loc_segments_number)
     {
-        //first triangle of segment
-        if (i == 0)
+        if(j % 2 != 0)
         {
-            loc_x[j] = par_x + par_outer_radius * cosf(loc_angle * i);
-            loc_y[j] = par_y + par_outer_radius * sinf(loc_angle * i);
-            j++;
             loc_x[j] = par_x + par_inner_radius * cosf(loc_angle * i);
             loc_y[j] = par_y + par_inner_radius * sinf(loc_angle * i);
-            j++;
             i++;
-            loc_x[j] = par_x + par_outer_radius * cosf(loc_angle * (i+1));
-            loc_y[j] = par_y + par_outer_radius * sinf(loc_angle * (i+1));
-            j++;
         }
         else
         {
-            if(j % 2 != 0)
-            {
-                loc_x[j] = par_x + par_inner_radius * cosf(loc_angle * i);
-                loc_y[j] = par_y + par_inner_radius * sinf(loc_angle * i);
-                i++;
-            }
-            else
-            {
-                loc_x[j] = par_x + par_outer_radius * cosf(loc_angle * i);
-                loc_y[j] = par_y + par_outer_radius * sinf(loc_angle * i);
-            }
-            j++;
+            loc_x[j] = par_x + par_outer_radius * cosf(loc_angle * i);
+            loc_y[j] = par_y + par_outer_radius * sinf(loc_angle * i);
         }
+        j++;
     }
 
     i = 0;
