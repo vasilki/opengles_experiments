@@ -18,8 +18,9 @@ extern void ggPartialCircle(float_t par_x, float_t par_y, float_t par_radius, fl
 extern void ggPartialCircleFilled(float_t par_x, float_t par_y, float_t par_radius, float_t par_start_angle, float_t par_end_angle);
 extern void ggPolygonStrip(float_t *par_x, float_t *par_y, uint32_t par_number);
 extern void ggRingFilled(float_t par_x, float_t par_y, float_t par_inner_radius, float_t par_outer_radius);
-
-
+extern void ggRing(float_t par_x, float_t par_y, float_t par_inner_radius, float_t par_outer_radius);
+extern void ggPartialRing(float_t par_x, float_t par_y, float_t par_inner_radius, float_t par_outer_radius, float_t par_start_angle, float_t par_end_angle);
+extern void ggPartialRingFilled(float_t par_x, float_t par_y, float_t par_inner_radius, float_t par_outer_radius, float_t par_start_angle, float_t par_end_angle);
 
 
 extern void ggDrawArrays(void);

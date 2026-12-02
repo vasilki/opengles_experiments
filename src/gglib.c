@@ -364,7 +364,7 @@ void ggArc(float_t par_x, float_t par_y, float_t par_radius, float_t par_start_a
 
         loc_angle = loc_angle / loc_segments_number;
 
-        for(uint32_t i = 0; i < loc_segments_number; i++)
+        for(uint32_t i = 0; i < loc_segments_number + 1; i++)
         {
             loc_x = par_x + par_radius * cosf(loc_angle * i);
             loc_y = par_y + par_radius * sinf(loc_angle * i);
@@ -412,6 +412,36 @@ void ggRing(float_t par_x, float_t par_y, float_t par_inner_radius, float_t par_
 
     ggCircle(par_x, par_y, par_outer_radius);
     ggCircle(par_x, par_y, par_inner_radius);
+
+    return;
+}
+
+void ggPartialRing(float_t par_x, float_t par_y, float_t par_inner_radius, float_t par_outer_radius, float_t par_start_angle, float_t par_end_angle)
+{
+    float_t loc_angle;
+
+    if((par_end_angle < 360.0f)&& (par_end_angle > -360.0f))
+    {
+        float_t loc_inner_radius = par_inner_radius - gg_context.line_width * 0.5f; //pseudo miter
+        float_t loc_outer_radius = par_outer_radius + gg_context.line_width * 0.5f; //pseudo miter
+        ggArc(par_x, par_y, par_inner_radius, par_start_angle, par_end_angle);
+        ggArc(par_x, par_y, par_outer_radius, par_start_angle, par_end_angle);
+
+        loc_angle = ggGradToRad(ggNormalizeAngle(par_start_angle));
+        ggLine(par_x + loc_outer_radius * cosf(loc_angle), 
+                par_y + loc_outer_radius * sinf(loc_angle), 
+                par_x + loc_inner_radius * cosf(loc_angle), 
+                par_y + loc_inner_radius * sinf(loc_angle));
+        loc_angle = ggGradToRad(ggNormalizeAngle(par_end_angle));
+        ggLine(par_x + loc_outer_radius * cosf(loc_angle), 
+                par_y + loc_outer_radius * sinf(loc_angle), 
+                par_x + loc_inner_radius * cosf(loc_angle), 
+                par_y + loc_inner_radius * sinf(loc_angle));
+    }
+    else
+    {
+        /*nothing to do*/
+    }
 
     return;
 }
@@ -642,6 +672,52 @@ void ggRingFilled(float_t par_x, float_t par_y, float_t par_inner_radius, float_
 
     return;
 }
+
+
+void ggPartialRingFilled(float_t par_x, float_t par_y, float_t par_inner_radius, float_t par_outer_radius, float_t par_start_angle, float_t par_end_angle)
+{
+    float_t loc_angle;
+    uint32_t loc_segments_number;
+    static float_t loc_x[2 * (K_MAX_CIRCLE_SEGMENTS + 2)];
+    static float_t loc_y[2 * (K_MAX_CIRCLE_SEGMENTS + 2)];
+    uint32_t i,j;
+
+
+    if((par_end_angle >= 360.0f)&& (par_end_angle <= -360.0f))
+    {
+        ggRingFilled(par_x, par_y, par_inner_radius, par_outer_radius);
+    }
+    else
+    {
+        loc_angle = ggNormalizeAngle(par_start_angle);
+        loc_angle = fabs(par_end_angle - loc_angle);
+        loc_angle = ggGradToRad(loc_angle);
+        loc_segments_number = ggCalculateCircleSegments(par_outer_radius, 1.0f);
+        loc_angle = loc_angle / loc_segments_number;
+
+        i = 0;
+        j = 0;
+        while(i < loc_segments_number + 1) /* +1 for finished segment */
+        {
+            if(j % 2 != 0)
+            {
+                loc_x[j] = par_x + par_inner_radius * cosf(loc_angle * i);
+                loc_y[j] = par_y + par_inner_radius * sinf(loc_angle * i);
+                i++;
+            }
+            else
+            {
+                loc_x[j] = par_x + par_outer_radius * cosf(loc_angle * i);
+                loc_y[j] = par_y + par_outer_radius * sinf(loc_angle * i);
+            }
+            j++;
+        }
+        ggPolygonStrip(loc_x, loc_y, j);
+    }
+
+    return;
+}
+
 
 void ggDrawArrays()
 {
