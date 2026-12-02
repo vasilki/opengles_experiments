@@ -658,22 +658,21 @@ void ggRingFilled(float_t par_x, float_t par_y, float_t par_inner_radius, float_
     i = 0;
     if(j % 2 != 0)
     {
-        loc_x[j] = par_x + par_outer_radius * cosf(loc_angle * i);
-        loc_y[j] = par_y + par_outer_radius * sinf(loc_angle * i);
-        j++;
         loc_x[j] = par_x + par_inner_radius * cosf(loc_angle * i);
         loc_y[j] = par_y + par_inner_radius * sinf(loc_angle * i);
+        j++;
+        loc_x[j] = par_x + par_outer_radius * cosf(loc_angle * i);
+        loc_y[j] = par_y + par_outer_radius * sinf(loc_angle * i);
     }
     else
     {
-        loc_x[j] = par_x + par_inner_radius * cosf(loc_angle * i);
-        loc_y[j] = par_y + par_inner_radius * sinf(loc_angle * i);
-        j++;
         loc_x[j] = par_x + par_outer_radius * cosf(loc_angle * i);
         loc_y[j] = par_y + par_outer_radius * sinf(loc_angle * i);
+        j++;
+        loc_x[j] = par_x + par_inner_radius * cosf(loc_angle * i);
+        loc_y[j] = par_y + par_inner_radius * sinf(loc_angle * i);
     }     
     j++;
-
 
     ggPolygonStrip(loc_x, loc_y, j);
 
@@ -795,6 +794,9 @@ void ggDrawArrays()
     p_glDrawElements(GL_TRIANGLES, gg_context.indicies_number, GL_UNSIGNED_SHORT, &gg_context.indicies[0]);
 
     
+    gg_context.indicies_number = 0;
+    gg_context.verticies_number = 0;
+
     return;
 }
 

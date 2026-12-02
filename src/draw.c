@@ -44,7 +44,7 @@ void draw(T_CONTEXT *par_context) {
 
     ggColor(255, 255, 255, 255);
     
-    ggRingFilled(-200,0,50,100);
+    ggRingFilled(0,0,50,100);
 
     ggDrawArrays();
 
