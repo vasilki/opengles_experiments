@@ -49,6 +49,9 @@ void draw(T_CONTEXT *par_context) {
     ggPartialRing(-250,0,50,100,0,330);
     ggPartialRingFilled(200,0,50,100,0,350);
 
+    ggEllipse(0,200,100,50);
+    ggEllipseFilled(0,-200,100,50);
+
     ggDrawArrays();
 
     return;

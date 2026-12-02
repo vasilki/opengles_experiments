@@ -718,6 +718,56 @@ void ggPartialRingFilled(float_t par_x, float_t par_y, float_t par_inner_radius,
     return;
 }
 
+void ggEllipse(float_t par_x, float_t par_y, float_t par_semi_a, float_t par_semi_b)
+{
+    uint32_t loc_segments_number;
+    float_t loc_angle;
+
+    loc_segments_number = ggCalculateCircleSegments((par_semi_a > par_semi_b) ? (2.0 *par_semi_a) : (2.0 * par_semi_b), 1.0f);
+
+    loc_angle = 2.0f * 3.1415926f / loc_segments_number;
+
+    for(uint32_t i = 1; i < loc_segments_number + 1; i++)
+    {
+        ggLine(par_x + par_semi_a * cosf(loc_angle * (i - 1)), 
+               par_y + par_semi_b * sinf(loc_angle * (i - 1)),
+               par_x + par_semi_a * cosf(loc_angle * i), 
+               par_y + par_semi_b * sinf(loc_angle * i));
+    }
+
+    return;
+}
+
+
+void ggEllipseFilled(float_t par_x, float_t par_y, float_t par_semi_a, float_t par_semi_b)
+{
+    uint32_t loc_segments_number;
+    static float_t loc_x[K_MAX_CIRCLE_SEGMENTS + 2];
+    static float_t loc_y[K_MAX_CIRCLE_SEGMENTS + 2];
+    float_t loc_angle;
+    uint32_t i;
+
+    loc_segments_number = ggCalculateCircleSegments((par_semi_a > par_semi_b) ? (2.0 *par_semi_a) : (2.0 * par_semi_b), 1.0f);
+
+    loc_angle = 2.0f * 3.1415926f / loc_segments_number;
+
+    loc_x[0] = par_x;
+    loc_y[0] = par_y;
+    for(i = 0; i < loc_segments_number; i++)
+    {
+        loc_x[i + 1] = par_x + par_semi_a * cosf(loc_angle * i);
+        loc_y[i + 1] = par_y + par_semi_b * sinf(loc_angle * i);
+    }
+    loc_x[i] = par_x + par_semi_a;
+    loc_y[i] = par_y;
+
+    ggPolygonFan(loc_x, loc_y, loc_segments_number + 1);
+
+
+    return;
+}
+
+
 
 void ggDrawArrays()
 {
