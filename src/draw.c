@@ -8,6 +8,8 @@
 void draw(T_CONTEXT *par_context) {
 
     int32_t i;
+    
+    ggInitScene();
 
     ggSetWidth (2);
  /*   
@@ -43,14 +45,22 @@ void draw(T_CONTEXT *par_context) {
 */
 
     ggColor(255, 255, 255, 255);
-    
+    /*
     ggRingFilled(0,0,50,100);
 
     ggPartialRing(-250,0,50,100,0,330);
     ggPartialRingFilled(200,0,50,100,0,350);
 
+    ggSetRelativeAngle(45);
     ggEllipse(0,200,100,50);
+
+    ggSetRelativeAngle(90);
+    ggSetAbsoluteOffset(-200,-100);
     ggEllipseFilled(0,-200,100,50);
+
+*/
+    ggSetRelativeAngle(45);
+    ggRectangleFilled(100,100,150,300);
 
     ggDrawArrays();
 

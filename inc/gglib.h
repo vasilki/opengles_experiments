@@ -23,10 +23,12 @@ extern void ggPartialRing(float_t par_x, float_t par_y, float_t par_inner_radius
 extern void ggPartialRingFilled(float_t par_x, float_t par_y, float_t par_inner_radius, float_t par_outer_radius, float_t par_start_angle, float_t par_end_angle);
 extern void ggEllipse(float_t par_x, float_t par_y, float_t par_semi_a, float_t par_semi_b);
 extern void ggEllipseFilled(float_t par_x, float_t par_y, float_t par_semi_a, float_t par_semi_b);
-
-
+extern void ggSetRelativeOffset(float_t par_x, float_t par_y);
+extern void ggSetAbsoluteOffset(float_t par_x, float_t par_y);
+extern void ggSetRelativeAngle(float_t par_angle);
+extern void ggSetAbsoluteAngle(float_t par_angle);
 extern void ggDrawArrays(void);
-
+extern void ggInitScene(void);
 
 #endif /* GGLIB_H_ */
 

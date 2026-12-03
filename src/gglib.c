@@ -32,7 +32,9 @@ typedef struct
 {
     T_CONTEXT global_context;
     float_t current_matrix[4]; //текущая матрица масштабирования, вращения
+    float_t scale_vector[2]; //вектор масштабирования
     float_t translate_vector[2]; //вектор перемещения
+    float_t rotate_angle;
     float_t NDC_matrix[9]; //матрица преобразования координат в нормализованные координаты устройства
     T_VERTEX verticies[K_MAX_VERTICIES]; //массив вершин
     uint16_t indicies[K_MAX_INDICIES]; //массив индексов вершин
@@ -115,43 +117,36 @@ static void ggAddVerticiesAndIndicies(T_VERTEX *par_vertex, uint32_t par_vertici
 
 void ggInit(T_CONTEXT *par_context) 
 {
-    //Начало в центре окна, направление оси Y вверх
-    float_t loc_current_matrix[4] =
-    {
-        1, 0,
-        0, 1
-    };
-
-    float_t loc_scale_matrix[4] =
-    {
-        0, 0,
-        0, 0
-    };
-    
-    float_t loc_rotate_matrix[4] =
-    {
-        0, 0,
-        0, 0
-    };
-
-    ggScaleMatrix2(loc_current_matrix, loc_scale_matrix, 1, 1);
-
-    ggRotateMatrix2(loc_scale_matrix, loc_current_matrix, 90.0f);
-
-    float_t loc_translate_vector[2] = {0, 0};
-
-
     float_t loc_NDC_matrix[9] = {0};    
 
     ggGetNDCCenterMatrix3(par_context->windowWidth, par_context->windowHeight, loc_NDC_matrix);
 
     gg_context.global_context = *par_context;
-    
-    memcpy(gg_context.current_matrix, loc_current_matrix, sizeof(gg_context.current_matrix));
-    memcpy(gg_context.translate_vector, loc_translate_vector, sizeof(gg_context.translate_vector));
+
     memcpy(gg_context.NDC_matrix, loc_NDC_matrix, sizeof(gg_context.NDC_matrix));
 
+    gg_context.scale_vector[0] = 1.0f;
+    gg_context.scale_vector[1] = 1.0f;
+    gg_context.translate_vector[0] = 0.0f;
+    gg_context.translate_vector[1] = 0.0f;
+    gg_context.rotate_angle = 0.0f;
     gg_context.line_width = 1;
+    gg_context.verticies_number = 0;
+    gg_context.indicies_number = 0;
+
+    return;
+}
+
+void ggInitScene(void) 
+{
+    gg_context.scale_vector[0] = 1.0f;
+    gg_context.scale_vector[1] = 1.0f;
+    gg_context.translate_vector[0] = 0.0f;
+    gg_context.translate_vector[1] = 0.0f;
+    gg_context.rotate_angle = 0.0f;
+    gg_context.line_width = 1;
+    gg_context.verticies_number = 0;
+    gg_context.indicies_number = 0;
 
     return;
 }
@@ -171,6 +166,38 @@ void ggSetWidth(uint32_t par_width)
     gg_context.line_width = par_width;
     return;
 }
+
+
+void ggSetRelativeOffset(float_t par_x, float_t par_y)
+{
+    gg_context.translate_vector[0] += par_x;
+    gg_context.translate_vector[1] += par_y;
+
+    return;
+}
+
+void ggSetAbsoluteOffset(float_t par_x, float_t par_y)
+{
+    gg_context.translate_vector[0] = par_x;
+    gg_context.translate_vector[1] = par_y;
+    
+    return;
+}
+
+void ggSetRelativeAngle(float_t par_angle)
+{
+    gg_context.rotate_angle += par_angle;
+
+    return;
+}
+
+void ggSetAbsoluteAngle(float_t par_angle)
+{  
+    gg_context.rotate_angle = par_angle;
+
+    return;
+}
+
 
 
 void ggLine(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2)
@@ -210,9 +237,9 @@ void ggLine(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2)
 
     for(int32_t loc_i = 0; loc_i < sizeof(loc_vertex)/sizeof(loc_vertex[0]); loc_i++)
     {
-        loc_vertex[loc_i].rotate_angle = 0.0f;
-        loc_vertex[loc_i].scale[0] = 1.0f;
-        loc_vertex[loc_i].scale[1] = 1.0f;
+        loc_vertex[loc_i].rotate_angle = gg_context.rotate_angle;
+        loc_vertex[loc_i].scale[0] = gg_context.scale_vector[0];
+        loc_vertex[loc_i].scale[1] = gg_context.scale_vector[1];
         loc_vertex[loc_i].translate[0] = gg_context.translate_vector[0];
         loc_vertex[loc_i].translate[1] = gg_context.translate_vector[1];
         memcpy(&loc_vertex[loc_i].color[0], &gg_context.color[0], sizeof(gg_context.color));
@@ -235,39 +262,6 @@ void ggRectangle(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2)
     return ;
 }
 
-
-void ggRectangleFilled(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2)
-{
-    T_VERTEX loc_vertex[4];
-    uint16_t loc_indicies[6] = {0,1,2,2,1,3};
-
-    // Порядок вершин для GL_TRIANGLE_STRIP.
-    loc_vertex[0].position[0] = par_x1;
-    loc_vertex[0].position[1] = par_y1;
- 
-    loc_vertex[1].position[0] = par_x1;
-    loc_vertex[1].position[1] = par_y2;
-
-    loc_vertex[2].position[0] = par_x2;
-    loc_vertex[2].position[1] = par_y1;
-
-    loc_vertex[3].position[0] = par_x2;
-    loc_vertex[3].position[1] = par_y2;
-
-    for(int32_t loc_i = 0; loc_i < sizeof(loc_vertex)/sizeof(loc_vertex[0]); loc_i++)
-    {
-        loc_vertex[loc_i].rotate_angle = 0.0f;
-        loc_vertex[loc_i].scale[0] = 1.0f;
-        loc_vertex[loc_i].scale[1] = 1.0f;
-        loc_vertex[loc_i].translate[0] = gg_context.translate_vector[0];
-        loc_vertex[loc_i].translate[1] = gg_context.translate_vector[1];
-        memcpy(&loc_vertex[loc_i].color[0], &gg_context.color[0], sizeof(gg_context.color));
-    }
-
-    ggAddVerticiesAndIndicies(loc_vertex, sizeof(loc_vertex)/sizeof(loc_vertex[0]), loc_indicies, sizeof(loc_indicies)/sizeof(loc_indicies[0]));    
-   
-    return ;
-}
 
 // par_radius - радиус в пикселях
 // par_accuracy - желаемая точность в пикселях (например, 1.0)
@@ -470,9 +464,9 @@ void ggPolygonFan(float_t *par_x, float_t *par_y, uint32_t par_number)
     loc_indicies[1] = loc_indicies[0] + 1;
     loc_indicies[2] = loc_indicies[1] + 1;
 
-    loc_vertex.rotate_angle = 0.0f;
-    loc_vertex.scale[0] = 1.0f;
-    loc_vertex.scale[1] = 1.0f;
+    loc_vertex.rotate_angle = gg_context.rotate_angle;
+    loc_vertex.scale[0] = gg_context.scale_vector[0];
+    loc_vertex.scale[1] = gg_context.scale_vector[1];
     loc_vertex.translate[0] = gg_context.translate_vector[0];
     loc_vertex.translate[1] = gg_context.translate_vector[1];
     memcpy(&loc_vertex.color[0], &gg_context.color[0], sizeof(gg_context.color));
@@ -531,9 +525,9 @@ void ggPolygonStrip(float_t *par_x, float_t *par_y, uint32_t par_number)
     loc_indicies[1] = loc_indicies[0] + 1;
     loc_indicies[2] = loc_indicies[1] + 1;
 
-    loc_vertex.rotate_angle = 0.0f;
-    loc_vertex.scale[0] = 1.0f;
-    loc_vertex.scale[1] = 1.0f;
+    loc_vertex.rotate_angle = gg_context.rotate_angle;
+    loc_vertex.scale[0] = gg_context.scale_vector[0];
+    loc_vertex.scale[1] = gg_context.scale_vector[1];
     loc_vertex.translate[0] = gg_context.translate_vector[0];
     loc_vertex.translate[1] = gg_context.translate_vector[1];
     memcpy(&loc_vertex.color[0], &gg_context.color[0], sizeof(gg_context.color));
@@ -767,6 +761,17 @@ void ggEllipseFilled(float_t par_x, float_t par_y, float_t par_semi_a, float_t p
     return;
 }
 
+
+void ggRectangleFilled(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2)
+{
+    float_t loc_x[4] = {par_x1, par_x1, par_x2, par_x2};
+    float_t loc_y[4] = {par_y1, par_y2, par_y2, par_y1};
+    
+    ggPolygonFan(loc_x, loc_y, 4);
+
+
+    return;
+}
 
 
 void ggDrawArrays()

@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <math.h>
+#include <string.h>
 
 
 static void mat2_multiply(const float_t *par_mat1, const float_t *par_mat2, float_t *par_out) 
@@ -99,8 +100,11 @@ void ggRotateMatrix2(float_t *par_in, float_t *par_out, float_t par_angle)
         cosf(loc_rotate_rad), sinf(loc_rotate_rad), /*cos(a),sin(a),0*/
         -sinf(loc_rotate_rad), cosf(loc_rotate_rad) /*-sin(a),cos(a),0*/
     };        
+    float_t loc_out[4] = {0};
     
-    mat2_multiply(par_in, loc_rotate_matrix, par_out);
+    mat2_multiply(par_in, loc_rotate_matrix, loc_out);
+
+    memcpy(par_out, loc_out, sizeof(loc_out));
 
     return;
 }
