@@ -12,7 +12,7 @@ void draw(T_CONTEXT *par_context) {
     ggInitScene();
 
     ggSetWidth (2);
- /*   
+ 
     for (i=0; i < 10; i++)
     {
         ggColor(255, 128 +10*i, 0, 255);
@@ -35,14 +35,17 @@ void draw(T_CONTEXT *par_context) {
 
     ggPolygonFan(loc_x, loc_y, 5);
 
+    ggPushClipping(200, 0, 50, 50);
+
     ggCircleFilled(300, 0, 100);
+    ggPopClipping();
 
     ggArc(200,200,100,0,180);
 
 
     ggPartialCircleFilled(50, 0, 100, 0, 90);
 
-*/
+
 
     ggColor(255, 255, 255, 255);
     /*

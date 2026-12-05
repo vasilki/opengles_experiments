@@ -42,6 +42,9 @@ extern PFNGLDRAWELEMENTSPROC         p_glDrawElements;
 /* Сервисы */
 extern PFNGLGETSTRINGPROC          p_glGetString;
 extern PFNGLGETERRORPROC           p_glGetError;
+extern PFNGLSCISSORPROC           p_glScissor;
+extern PFNGLENABLEPROC          p_glEnable;
+extern PFNGLDISABLEPROC          p_glDisable;
 
 /* Инициализация загрузчика */
 int gles2_load_functions(void);

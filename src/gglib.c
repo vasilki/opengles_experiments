@@ -7,6 +7,13 @@
 #include <math.h>
 #include "matrix.h"
 
+
+#define K_MAX_VERTICIES 10000
+#define K_MAX_INDICIES (2*K_MAX_VERTICIES)
+#define K_MIN_CIRCLE_SEGMENTS 6
+#define K_MAX_CIRCLE_SEGMENTS 256
+#define K_MAX_CLIPPING_STACK_SIZE 32
+
 typedef struct 
 {
     float_t position[2]; //x,y
@@ -22,11 +29,21 @@ typedef struct
     float_t y;
 }T_PRIMITIVE_VERTEX;
 
+typedef struct
+{
+    int32_t x;
+    int32_t y;
+    int32_t width;
+    int32_t height;
+}T_CLIPPING_RECTANGLE;
 
-#define K_MAX_VERTICIES 10000
-#define K_MAX_INDICIES (2*K_MAX_VERTICIES)
-#define K_MIN_CIRCLE_SEGMENTS 6
-#define K_MAX_CIRCLE_SEGMENTS 256
+typedef struct
+{
+    T_CLIPPING_RECTANGLE rectangle[K_MAX_CLIPPING_STACK_SIZE];
+    int32_t size;
+}T_CLIPPING_STACK;
+
+
 
 typedef struct
 {
@@ -42,6 +59,7 @@ typedef struct
     uint32_t indicies_number; //количество вершин
     GLubyte color[4]; //rgba
     uint32_t line_width; //толщина линии
+    T_CLIPPING_STACK clipping_stack; //стек прямоугольников отсечения
 }T_GGLIB_CONTEXT;
 
 
@@ -66,6 +84,7 @@ static T_GGLIB_CONTEXT gg_context;
  */
 
 
+void ggDrawArrays();
 
 static float_t ggGradToRad(float_t par_angle)
 {
@@ -90,6 +109,10 @@ static float_t ggNormalizeAngle(float_t par_angle)
     
     return par_angle;
 }
+
+#define MAX(a,b) ((a) > (b) ? (a) : (b))
+#define MIN(a,b) ((a) < (b) ? (a) : (b))
+
 
 
 static void ggAddVerticiesAndIndicies(T_VERTEX *par_vertex, uint32_t par_verticies_number, uint16_t *par_indicies, uint32_t par_indicies_number)
@@ -117,9 +140,20 @@ static void ggAddVerticiesAndIndicies(T_VERTEX *par_vertex, uint32_t par_vertici
 
 void ggInit(T_CONTEXT *par_context) 
 {
-    float_t loc_NDC_matrix[9] = {0};    
-
-    ggGetNDCCenterMatrix3(par_context->windowWidth, par_context->windowHeight, loc_NDC_matrix);
+    float_t loc_NDC_matrix[9] = {0};
+    switch(par_context->windowOrigin)
+    {
+        case K_WINDOW_ORIGIN_TOP_LEFT:
+            ggGetNDCTopLeftMatrix3(par_context->windowWidth, par_context->windowHeight, loc_NDC_matrix);
+        break;
+        case K_WINDOW_ORIGIN_BOTTOM_LEFT:
+            ggGetNDCBottomLeftMatrix3(par_context->windowWidth, par_context->windowHeight, loc_NDC_matrix);
+        break;
+        case K_WINDOW_ORIGIN_CENTER:
+        default:
+            ggGetNDCCenterMatrix3(par_context->windowWidth, par_context->windowHeight, loc_NDC_matrix);
+        break;
+    }    
 
     gg_context.global_context = *par_context;
 
@@ -133,12 +167,15 @@ void ggInit(T_CONTEXT *par_context)
     gg_context.line_width = 1;
     gg_context.verticies_number = 0;
     gg_context.indicies_number = 0;
+    gg_context.clipping_stack.size = 0;
 
     return;
 }
 
 void ggInitScene(void) 
 {
+    //int32_t loc_screensize[2];
+
     gg_context.scale_vector[0] = 1.0f;
     gg_context.scale_vector[1] = 1.0f;
     gg_context.translate_vector[0] = 0.0f;
@@ -147,6 +184,15 @@ void ggInitScene(void)
     gg_context.line_width = 1;
     gg_context.verticies_number = 0;
     gg_context.indicies_number = 0;
+    gg_context.clipping_stack.size = 0;
+
+    //SDL_GetWindowSize(gg_context.global_context.window, &loc_screensize[0], &loc_screensize[1]);
+
+    p_glViewport(0, 0, gg_context.global_context.windowWidth, gg_context.global_context.windowHeight);
+
+    p_glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
+    p_glClear(GL_COLOR_BUFFER_BIT);
+
 
     return;
 }
@@ -773,23 +819,128 @@ void ggRectangleFilled(float_t par_x1, float_t par_y1, float_t par_x2, float_t p
     return;
 }
 
+static T_CLIPPING_RECTANGLE ggClippingRectangleIntersection(T_CLIPPING_RECTANGLE par_rect1, T_CLIPPING_RECTANGLE par_rect2)
+{
+    T_CLIPPING_RECTANGLE loc_rect;
+    int32_t loc_x1,loc_x2,loc_y1,loc_y2;
+
+    loc_x1 = MAX(par_rect1.x, par_rect2.x);
+    loc_y1 = MAX(par_rect1.y, par_rect2.y);
+    loc_x2 = MIN(par_rect1.x + par_rect1.width, par_rect2.x + par_rect2.width);
+    loc_y2 = MIN(par_rect1.y + par_rect1.height, par_rect2.y + par_rect2.height);
+
+    loc_rect.x = loc_x1;
+    loc_rect.y = loc_y1;
+    loc_rect.width = (loc_x2 > loc_x1) ? (loc_x2 - loc_x1) : 0;
+    loc_rect.height = (loc_y2 > loc_y1) ? (loc_y2 - loc_y1) : 0;
+
+    return loc_rect;
+}
+
+static T_CLIPPING_RECTANGLE ggGetClippingRectangleForScissor(T_CLIPPING_RECTANGLE par_rect)
+{
+    T_CLIPPING_RECTANGLE loc_rect = par_rect;
+    switch(gg_context.global_context.windowOrigin)
+    {
+        case K_WINDOW_ORIGIN_TOP_LEFT:
+            loc_rect.y = gg_context.global_context.windowHeight - (loc_rect.y + loc_rect.height);
+        break;
+        case K_WINDOW_ORIGIN_BOTTOM_LEFT:
+            /*nothing to do */
+        break;
+        case K_WINDOW_ORIGIN_CENTER:
+        default:
+            loc_rect.x += gg_context.global_context.windowWidth / 2;
+            loc_rect.y += gg_context.global_context.windowHeight / 2;
+
+        break;
+    }    
+
+    return loc_rect;
+}
+
+void ggPushClipping(int32_t par_x, int32_t par_y, int32_t par_width, int32_t par_height)
+{
+    T_CLIPPING_RECTANGLE loc_rect;
+
+    if(gg_context.clipping_stack.size == 0)
+    {
+        gg_context.clipping_stack.rectangle[0].x = par_x;
+        gg_context.clipping_stack.rectangle[0].y = par_y;
+        gg_context.clipping_stack.rectangle[0].width = par_width;
+        gg_context.clipping_stack.rectangle[0].height = par_height;
+        gg_context.clipping_stack.size++;
+        /* Draw previous content */
+        ggDrawArrays();
+        /* Start new clipping area */
+        p_glEnable(GL_SCISSOR_TEST);
+        loc_rect = ggGetClippingRectangleForScissor(gg_context.clipping_stack.rectangle[0]);
+        p_glScissor((GLint)loc_rect.x, (GLint)loc_rect.y, (GLsizei)loc_rect.width, (GLsizei)loc_rect.height);
+    }
+    else if (gg_context.clipping_stack.size < K_MAX_CLIPPING_STACK_SIZE)
+    {
+        loc_rect.x = par_x;
+        loc_rect.y = par_y;
+        loc_rect.width = par_width;
+        loc_rect.height = par_height;
+        loc_rect = ggClippingRectangleIntersection(gg_context.clipping_stack.rectangle[gg_context.clipping_stack.size - 1], loc_rect);
+        /* Check if the intersection is valid */
+        if((loc_rect.height > 0) && (loc_rect.width > 0))
+        {
+            memcpy(&gg_context.clipping_stack.rectangle[gg_context.clipping_stack.size], &loc_rect, sizeof(loc_rect));
+            /* Draw previous content */
+            ggDrawArrays();
+            /* Start new clipping area */
+            loc_rect = ggGetClippingRectangleForScissor(loc_rect);
+            p_glScissor((GLint)loc_rect.x, (GLint)loc_rect.y, (GLsizei)loc_rect.width, (GLsizei)loc_rect.height);
+        }
+        else
+        {
+            memcpy(&gg_context.clipping_stack.rectangle[gg_context.clipping_stack.size], &gg_context.clipping_stack.rectangle[gg_context.clipping_stack.size - 1], sizeof(T_CLIPPING_RECTANGLE));
+            /*nothing to do - keep previous clipping area*/
+        }
+        gg_context.clipping_stack.size++;
+    }
+    else
+    {
+        /*nothing to do*/
+    }
+
+
+    return;
+}
+
+void ggPopClipping()
+{
+    ggDrawArrays();
+    if (gg_context.clipping_stack.size > 0)
+    {
+         gg_context.clipping_stack.size--;
+         if(gg_context.clipping_stack.size == 0)
+         {
+             p_glDisable(GL_SCISSOR_TEST);
+         }
+         else
+         {
+            /*nothing to do*/
+         }
+    }
+    else
+    {
+        /*nothing to do*/
+    }
+
+    return;
+}
+
 
 void ggDrawArrays()
 {
-    int32_t loc_screensize[2];
     GLint loc_position;
 
-    SDL_GetWindowSize(gg_context.global_context.window, &loc_screensize[0], &loc_screensize[1]);
+    p_glUseProgram(gg_context.global_context.shaderPrograms[0].shaderProgramID);  
 
-    p_glViewport(0, 0, loc_screensize[0], loc_screensize[1]);
-
-    p_glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
-    p_glClear(GL_COLOR_BUFFER_BIT);
-
-    p_glUseProgram(gg_context.global_context.shaderPrograms[0].shaderProgramID);
-    
-
-   loc_position = p_glGetUniformLocation(gg_context.global_context.shaderPrograms[0].shaderProgramID, "ndc_matrix");
+    loc_position = p_glGetUniformLocation(gg_context.global_context.shaderPrograms[0].shaderProgramID, "ndc_matrix");
 
     if (loc_position < 0) {
         printf("Uniform 'ndc_matrix' not found\n");

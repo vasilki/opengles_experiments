@@ -33,7 +33,9 @@ PFNGLDRAWELEMENTSPROC         p_glDrawElements = NULL;
 
 PFNGLGETSTRINGPROC          p_glGetString = NULL;
 PFNGLGETERRORPROC           p_glGetError = NULL;
-
+PFNGLSCISSORPROC           p_glScissor = NULL;
+PFNGLENABLEPROC          p_glEnable = NULL;
+PFNGLDISABLEPROC          p_glDisable = NULL;
 
 int gles2_load_functions(void)
 {
@@ -79,6 +81,9 @@ int gles2_load_functions(void)
 
     LOAD_GL(p_glGetString, glGetString);
     LOAD_GL(p_glGetError, glGetError);
+    LOAD_GL(p_glScissor, glScissor);
+    LOAD_GL(p_glEnable, glEnable);
+    LOAD_GL(p_glDisable, glDisable);
 
 #undef LOAD_GL
 

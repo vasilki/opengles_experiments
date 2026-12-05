@@ -18,6 +18,7 @@ int init(T_CONTEXT *par_context) {
 
     par_context->windowWidth = 800;
     par_context->windowHeight = 600;
+    par_context->windowOrigin = K_WINDOW_ORIGIN_CENTER;
 
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
         printf("SDL_Init: %s\n", SDL_GetError());
