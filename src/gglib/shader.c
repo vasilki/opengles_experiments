@@ -11,6 +11,7 @@ static const T_SHADER_SOURCE g_basic_shader_sources[] = {
 T_SHADER_PROGRAM g_shader_programs[] = {
     {0,g_basic_shader_sources, "Basic program", sizeof(g_basic_shader_sources)/sizeof(g_basic_shader_sources[0])}
 };
+
 GLuint g_shader_progrmams_number = sizeof(g_shader_programs)/sizeof(g_shader_programs[0]);
 
 static unsigned int readShaderFromFile(const char *par_filename, void *par_out)

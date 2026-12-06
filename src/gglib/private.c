@@ -1,0 +1,142 @@
+
+#include "private.h"
+#include <stdio.h>
+#include <math.h>
+
+
+T_GGLIB_CONTEXT gg_context;
+
+void ggAddVerticiesAndIndicies(T_VERTEX *par_vertex, uint32_t par_verticies_number, uint16_t *par_indicies, uint32_t par_indicies_number)
+{
+    uint32_t loc_verticies_base_number = gg_context.verticies_number;
+    if(gg_context.verticies_number + par_verticies_number < K_MAX_VERTICIES)
+    {
+        memcpy(&gg_context.verticies[gg_context.verticies_number], par_vertex, sizeof(T_VERTEX) * par_verticies_number);
+        gg_context.verticies_number += par_verticies_number;
+
+        for(uint32_t i = 0; i < par_indicies_number; i++)
+        {
+            gg_context.indicies[gg_context.indicies_number + i] = par_indicies[i] + loc_verticies_base_number;
+        }
+        gg_context.indicies_number += par_indicies_number;
+
+    }
+    else
+    {
+        /*nothing to do*/
+    }
+
+    return;
+}
+
+float_t ggGradToRad(float_t par_angle)
+{
+    return par_angle * 3.1415926f / 180.0f;
+}
+
+float_t ggRadToGrad(float_t par_angle)
+{
+    return par_angle * 180.0f / 3.1415926f;
+}
+
+float_t ggNormalizeAngle(float_t par_angle)
+{
+    while(par_angle < 0.0f)
+    {
+        par_angle += 360.0f;
+    }
+    while(par_angle >= 360.0f)
+    {
+        par_angle -= 360.0f;
+    }
+    
+    return par_angle;
+}
+
+
+// par_radius - радиус в пикселях
+// par_accuracy - желаемая точность в пикселях (например, 1.0)
+int32_t ggCalculateCircleSegments(float_t par_radius, float_t par_accuracy) {
+    uint32_t loc_segments_number = 6;
+    
+    // Защита от деления на ноль и микро-объектов
+    if ((par_radius <= 0.1f) || (par_radius < par_accuracy)) {
+        return loc_segments_number;
+    }
+    else
+    {
+        /*nothin to do*/
+    }
+
+    /*
+        Расстояние до хорды H = R * cos(tetta/2), где theta - угол между радиусами, проведенными к концам хорды.
+        Нас интересует минимизация расстояния от дуги до хорды.
+        Расстояние от центра до дуги равно R, а до хорды H. Разница S (par_accuracy) между ними и есть максимальное отклонение дуги от хорды.
+        S = R - H = R - R * cos(tetta/2) = R * (1 - cos(tetta/2))
+        Полный радиус круга 2pi. Угол одного сегмента равен 2pi/N, где N - количество сегментов. Тогда tetta = 2pi/N.
+        Тогда S = R * (1 - cos(pi/N))
+        отсюда cos(pi/N) = 1 - S/R
+        pi/N = acos(1 - S/R)
+        N = pi / acos(1 - S/R)
+    */
+
+    float_t loc_temp = 1.0f - par_accuracy / par_radius;
+
+    if((loc_temp <= 1.02f) && (loc_temp >= 0.98f)) 
+    {
+        loc_segments_number = K_MAX_CIRCLE_SEGMENTS;
+    }
+    else
+    {
+        loc_temp = 3.1415926f / acosf(loc_temp);
+        loc_segments_number = (uint32_t)round(loc_temp);
+        // Ограничиваем диапазон
+        if (loc_segments_number < K_MIN_CIRCLE_SEGMENTS) loc_segments_number = K_MIN_CIRCLE_SEGMENTS;
+        if (loc_segments_number > K_MAX_CIRCLE_SEGMENTS) loc_segments_number = K_MAX_CIRCLE_SEGMENTS;
+    }
+
+    return loc_segments_number;
+}
+
+
+T_CLIPPING_RECTANGLE ggClippingRectangleIntersection(T_CLIPPING_RECTANGLE par_rect1, T_CLIPPING_RECTANGLE par_rect2)
+{
+    T_CLIPPING_RECTANGLE loc_rect;
+    int32_t loc_x1,loc_x2,loc_y1,loc_y2;
+
+    loc_x1 = MAX(par_rect1.x, par_rect2.x);
+    loc_y1 = MAX(par_rect1.y, par_rect2.y);
+    loc_x2 = MIN(par_rect1.x + par_rect1.width, par_rect2.x + par_rect2.width);
+    loc_y2 = MIN(par_rect1.y + par_rect1.height, par_rect2.y + par_rect2.height);
+
+    loc_rect.x = loc_x1;
+    loc_rect.y = loc_y1;
+    loc_rect.width = (loc_x2 > loc_x1) ? (loc_x2 - loc_x1) : 0;
+    loc_rect.height = (loc_y2 > loc_y1) ? (loc_y2 - loc_y1) : 0;
+
+    return loc_rect;
+}
+
+T_CLIPPING_RECTANGLE ggGetClippingRectangleForScissor(T_CLIPPING_RECTANGLE par_rect)
+{
+    T_CLIPPING_RECTANGLE loc_rect = par_rect;
+    switch(gg_context.global_context.windowOrigin)
+    {
+        case K_WINDOW_ORIGIN_TOP_LEFT:
+            loc_rect.y = gg_context.global_context.windowHeight - (loc_rect.y + loc_rect.height);
+        break;
+        case K_WINDOW_ORIGIN_BOTTOM_LEFT:
+            /*nothing to do */
+        break;
+        case K_WINDOW_ORIGIN_CENTER:
+        default:
+            loc_rect.x += gg_context.global_context.windowWidth / 2;
+            loc_rect.y += gg_context.global_context.windowHeight / 2;
+
+        break;
+    }    
+
+    return loc_rect;
+}
+
+

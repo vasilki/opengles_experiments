@@ -23,17 +23,20 @@ add_compile_options(-D_GNU_SOURCE)
 find_package(SDL2 CONFIG REQUIRED)
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR} 
-    ${CMAKE_CURRENT_SOURCE_DIR}/inc)
+    ${CMAKE_CURRENT_SOURCE_DIR}/inc
+    ${CMAKE_CURRENT_SOURCE_DIR}/inc/gglib)
 
 
 set(SOURCES 
     src/main.c
     src/init.c
-    src/gles2_loader.c
-    src/shader.c
     src/draw.c
-    src/gglib.c
-    src/matrix.c    
+    src/gglib/gles2_loader.c
+    src/gglib/shader.c
+    src/gglib/matrix.c    
+    src/gglib/private.c    
+    src/gglib/primitives.c    
+    src/gglib/contextmng.c    
 )
 
 add_executable(opengles_experiments ${SOURCES})

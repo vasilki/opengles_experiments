@@ -65,7 +65,7 @@ void draw(T_CONTEXT *par_context) {
     ggSetRelativeAngle(45);
     ggRectangleFilled(100,100,150,300);
 
-    ggDrawArrays();
+    ggDrawScene();
 
     return;
 }

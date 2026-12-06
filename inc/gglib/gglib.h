@@ -4,6 +4,8 @@
 #include "types.h"
 
 extern void ggInit(T_CONTEXT *par_context);
+extern void ggInitScene(void);
+
 extern void ggLine(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2);
 extern void ggColor(GLubyte par_red, GLubyte par_green, GLubyte par_blue, GLubyte par_alpha);
 extern void ggRectangle(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2);
@@ -27,11 +29,11 @@ extern void ggSetRelativeOffset(float_t par_x, float_t par_y);
 extern void ggSetAbsoluteOffset(float_t par_x, float_t par_y);
 extern void ggSetRelativeAngle(float_t par_angle);
 extern void ggSetAbsoluteAngle(float_t par_angle);
-extern void ggDrawArrays(void);
-extern void ggInitScene(void);
 extern void ggPushClipping(int32_t par_x, int32_t par_y, int32_t par_width, int32_t par_height);
 extern void ggPopClipping(void);
 
+
+extern void ggDrawScene(void);
 
 
 #endif /* GGLIB_H_ */
