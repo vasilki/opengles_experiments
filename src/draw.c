@@ -4,74 +4,231 @@
 #include "types.h"
 #include <SDL.h>
 #include "gglib.h"
+#include <GL/gl.h>
 
 void draw(T_CONTEXT *par_context) {
-
-    int32_t i;
-    
-    ggInitScene();
-
-    ggSetWidth (2);
- 
-    for (i=0; i < 10; i++)
+    GLfloat vertices[] =
     {
-        ggColor(255, 128 +10*i, 0, 255);
-        ggLine(10 + i*10, 10, 50 + i*10, 50);
-    }
-    ggColor(50, 128, 0, 255);
-    ggRectangle(-100,-100,-50,-50);
+        -600.0f, -400.0f,
+        -600.0f, -399.0f,
+         600.0f,  400.0f,
 
-    ggColor(35, 255, 255, 255);
-    ggLine(0,200,400,200);
+         600.0f,  400.0f,
+         600.0f,  401.0f,
+        -600.0f, -400.0f
+    };
+  
+    int32_t par_x1, par_x2, par_y1, par_y2, line_width;
 
-    ggColor(50, 20, 70, 255);
-    ggRectangleFilled(100,100,150,150);
+    par_x1 = -1000;
+    par_y1 = -1000;
+    par_x2 = 1000;
+    par_y2 = 1000;
+    line_width = 1;
 
-    ggColor(255, 255, 255, 255);
-    ggCircle(-200, 0, 200);
+    uint16_t loc_indicies[6] = {0,1,2,2,1,3};
 
-    float_t loc_x[5] = {0.0f, 0.0f, 20.0f, 50.0f, 60.0f};
-    float_t loc_y[5] = {0.0f, 50.0f, 50.0f, 30.0f, 20.0f};
+    // Вычисляем вектор направления отрезка.
+    float_t loc_dx = par_x2 - par_x1;
+    float_t loc_dy = par_y2 - par_y1;
 
-    ggPolygonFan(loc_x, loc_y, 5);
+    float_t loc_length = sqrtf(loc_dx * loc_dx + loc_dy * loc_dy);
 
-    ggPushClipping(200, 0, 50, 50);
+    // Единичный перпендикуляр к отрезку.
+    float_t loc_nx = -loc_dy / loc_length;
+    float_t loc_ny =  loc_dx / loc_length;
 
-    ggCircleFilled(300, 0, 100);
-    ggPopClipping();
+    // Смещение на половину толщины.
+    float_t loc_ox = loc_nx * line_width * 0.5f;
+    float_t loc_oy = loc_ny * line_width * 0.5f;
 
-    ggArc(200,200,100,0,180);
+    // Порядок вершин для GL_TRIANGLE_STRIP.
+    vertices[0] = par_x1 - loc_ox;  // P0
+    vertices[1] = par_y1 - loc_oy;
+ 
+    vertices[2] = par_x1 + loc_ox;  // P1
+    vertices[3] = par_y1 + loc_oy;
+
+    vertices[4] = par_x2 - loc_ox;  // P2
+    vertices[5] = par_y2 - loc_oy;
+
+    vertices[6] = par_x2 - loc_ox;  // P2
+    vertices[7] = par_y2 - loc_oy;
+
+    vertices[8] = par_x1 + loc_ox;  // P1
+    vertices[9] = par_y1 + loc_oy;
 
 
-    ggPartialCircleFilled(50, 0, 100, 0, 90);
+    vertices[10] = par_x2 + loc_ox;  // P3
+    vertices[11] = par_y2 + loc_oy;
 
 
 
-    ggColor(255, 255, 255, 255);
-    /*
-    ggRingFilled(0,0,50,100);
+        glClearColor(0.05f, 0.05f, 0.05f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
 
-    ggPartialRing(-250,0,50,100,0,330);
-    ggPartialRingFilled(200,0,50,100,0,350);
+        // Цвет линии: зелёный
+        glColor3f(0.0f, 1.0f, 0.0f);
 
-    ggSetRelativeAngle(45);
-    ggEllipse(0,200,100,50);
+        // Передаём массив вершин
+        glEnableClientState(GL_VERTEX_ARRAY);
 
-    ggSetRelativeAngle(90);
-    ggSetAbsoluteOffset(-200,-100);
-    ggEllipseFilled(0,-200,100,50);
+        glVertexPointer(
+            2,
+            GL_FLOAT,
+            0,
+            vertices
+        );
 
-*/
-    ggSetRelativeAngle(45);
-    ggRectangleFilled(100,100,150,300);
+        // Рисуем два треугольника
+        glDrawArrays(
+            GL_TRIANGLES,
+            0,
+            6
+        );
 
-    ggDrawScene();
+        glDisableClientState(GL_VERTEX_ARRAY);
 
     return;
 }
 
+/*
 
+#include <SDL2/SDL.h>
+#include <GL/gl.h>
+#include <stdio.h>
 
+#define WINDOW_WIDTH  1400
+#define WINDOW_HEIGHT 1050
+
+int main(int argc, char* argv[])
+{
+    (void)argc;
+    (void)argv;
+
+    if (SDL_Init(SDL_INIT_VIDEO) != 0)
+    {
+        printf("SDL_Init error: %s\n", SDL_GetError());
+        return 1;
+    }
+
+    // Запрашиваем классический OpenGL 2.1
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 1);
+    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+
+    SDL_Window* window = SDL_CreateWindow(
+        "OpenGL line test",
+        SDL_WINDOWPOS_CENTERED,
+        SDL_WINDOWPOS_CENTERED,
+        WINDOW_WIDTH,
+        WINDOW_HEIGHT,
+        SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN
+    );
+
+    if (!window)
+    {
+        printf("SDL_CreateWindow error: %s\n", SDL_GetError());
+        SDL_Quit();
+        return 1;
+    }
+
+    SDL_GLContext context = SDL_GL_CreateContext(window);
+
+    if (!context)
+    {
+        printf("SDL_GL_CreateContext error: %s\n", SDL_GetError());
+        SDL_DestroyWindow(window);
+        SDL_Quit();
+        return 1;
+    }
+
+    SDL_GL_SetSwapInterval(1);
+
+    // Настройка области отображения
+    glViewport(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
+
+    // Ортографическая проекция.
+    // Центр координат находится в центре окна.
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+
+    glOrtho(
+        -WINDOW_WIDTH / 2.0,
+         WINDOW_WIDTH / 2.0,
+        -WINDOW_HEIGHT / 2.0,
+         WINDOW_HEIGHT / 2.0,
+        -1.0, 1.0
+    );
+
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+
+    // Вершины двух треугольников
+    // Толщина полосы пока задаётся смещением на 1 единицу по Y.
+    const GLfloat vertices[] =
+    {
+        -600.0f, -400.0f,
+        -600.0f, -399.0f,
+         600.0f,  400.0f,
+
+         600.0f,  400.0f,
+         600.0f,  401.0f,
+        -600.0f, -400.0f
+    };
+
+    GLboolean running = GL_TRUE;
+
+    while (running)
+    {
+        SDL_Event event;
+
+        while (SDL_PollEvent(&event))
+        {
+            if (event.type == SDL_QUIT)
+                running = GL_FALSE;
+
+            if (event.type == SDL_KEYDOWN &&
+                event.key.keysym.sym == SDLK_ESCAPE)
+                running = GL_FALSE;
+        }
+
+        glClearColor(0.05f, 0.05f, 0.05f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+
+        // Цвет линии: зелёный
+        glColor3f(0.0f, 1.0f, 0.0f);
+
+        // Передаём массив вершин
+        glEnableClientState(GL_VERTEX_ARRAY);
+
+        glVertexPointer(
+            2,
+            GL_FLOAT,
+            0,
+            vertices
+        );
+
+        // Рисуем два треугольника
+        glDrawArrays(
+            GL_TRIANGLES,
+            0,
+            6
+        );
+
+        glDisableClientState(GL_VERTEX_ARRAY);
+
+        SDL_GL_SwapWindow(window);
+    }
+
+    SDL_GL_DeleteContext(context);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+
+    return 0;
+}
+
+*/
 
 
 

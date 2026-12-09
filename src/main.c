@@ -23,11 +23,6 @@ int main(int argc, char *argv[]) {
         return loc_error;
     }
 
-    if (p_glGetString != NULL) {
-        printf("GL_VERSION: %s\n", p_glGetString(GL_VERSION));
-        printf("GL_RENDERER: %s\n", p_glGetString(GL_RENDERER));
-        printf("GLSL: %s\n", p_glGetString(GL_SHADING_LANGUAGE_VERSION));
-    }
 
     while (loc_runing) {
         while (SDL_PollEvent(&loc_event)) {

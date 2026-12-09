@@ -8,7 +8,7 @@
 #include "types.h"
 #include "shader.h"
 #include "gglib.h"
-
+#include <GL/gl.h>
 
 int init(T_CONTEXT *par_context) {
     GLuint loc_SDL_error = 0;
@@ -16,8 +16,8 @@ int init(T_CONTEXT *par_context) {
     GLuint loc_i;
     char *loc_base_path;
 
-    par_context->windowWidth = 800;
-    par_context->windowHeight = 600;
+    par_context->windowWidth = 1400;
+    par_context->windowHeight = 1050;
     par_context->windowOrigin = K_WINDOW_ORIGIN_CENTER;
 
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
@@ -25,10 +25,8 @@ int init(T_CONTEXT *par_context) {
         return 1;
     }
 
-    loc_SDL_error = SDL_GL_SetAttribute(
-        SDL_GL_CONTEXT_PROFILE_MASK,
-        SDL_GL_CONTEXT_PROFILE_ES
-    );
+    loc_SDL_error = SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+
     if (loc_SDL_error != 0) {
         printf("SDL_GL_SetAttribute: %s\n", SDL_GetError());
         SDL_Quit();
@@ -73,27 +71,31 @@ int init(T_CONTEXT *par_context) {
         return 1;
     }
 
-    if (gles2_load_functions() != 1) {
-        printf("OpenGL ES function loading failed\n");
-        SDL_GL_DeleteContext(loc_context);
-        SDL_DestroyWindow(loc_window);
-        SDL_Quit();
-        return 1;
-    }
+   SDL_GL_SetSwapInterval(1);
+
+    // Настройка области отображения
+    glViewport(0, 0, par_context->windowWidth, par_context->windowHeight);
+
+    // Ортографическая проекция.
+    // Центр координат находится в центре окна.
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+
+    glOrtho(
+        -par_context->windowWidth / 2.0,
+         par_context->windowWidth / 2.0,
+        -par_context->windowHeight / 2.0,
+         par_context->windowHeight / 2.0,
+        -1.0, 1.0
+    );
+
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
 
     par_context->window = loc_window;
     par_context->context = loc_context;
     par_context->shaderPrograms = g_shader_programs;
     par_context->shaderProgramsNumber = g_shader_progrmams_number;
-
-    loc_base_path = SDL_GetBasePath();
-
-    for(loc_i = 0; loc_i < par_context->shaderProgramsNumber; loc_i++)
-    {
-        createProgramsAndCompileShaders(&par_context->shaderPrograms[loc_i], (const char*)loc_base_path);
-    }
-
-    ggInit(par_context);
 
     return 0;
 }

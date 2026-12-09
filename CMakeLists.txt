@@ -21,6 +21,7 @@ endif()
 add_compile_options(-D_GNU_SOURCE)
 
 find_package(SDL2 CONFIG REQUIRED)
+find_package(OpenGL REQUIRED)
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR} 
     ${CMAKE_CURRENT_SOURCE_DIR}/inc
@@ -40,7 +41,9 @@ set(SOURCES
 )
 
 add_executable(opengles_experiments ${SOURCES})
-target_link_libraries(opengles_experiments PRIVATE SDL2::SDL2)
+target_link_libraries(opengles_experiments PRIVATE 
+    SDL2::SDL2
+    OpenGL::GL)
 
 add_custom_target(copy_assets ALL
     COMMAND ${CMAKE_COMMAND} -E copy_directory
