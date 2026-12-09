@@ -9,13 +9,13 @@
 void draw(T_CONTEXT *par_context) {
     GLfloat vertices[] =
     {
-        -600.0f, -400.0f,
-        -600.0f, -399.0f,
-         600.0f,  400.0f,
+        -1000.0f, -1000.0f,
+        -1000.0f, -999.0f,
+         1000.0f,  1000.0f,
 
-         600.0f,  400.0f,
-         600.0f,  401.0f,
-        -600.0f, -400.0f
+         1000.0f,  1000.0f,
+         1000.0f,  999.0f,
+        -1000.0f, -1000.0f
     };
   
     int32_t par_x1, par_x2, par_y1, par_y2, line_width;
@@ -25,8 +25,6 @@ void draw(T_CONTEXT *par_context) {
     par_x2 = 1000;
     par_y2 = 1000;
     line_width = 1;
-
-    uint16_t loc_indicies[6] = {0,1,2,2,1,3};
 
     // Вычисляем вектор направления отрезка.
     float_t loc_dx = par_x2 - par_x1;
@@ -41,7 +39,7 @@ void draw(T_CONTEXT *par_context) {
     // Смещение на половину толщины.
     float_t loc_ox = loc_nx * line_width * 0.5f;
     float_t loc_oy = loc_ny * line_width * 0.5f;
-
+/*
     // Порядок вершин для GL_TRIANGLE_STRIP.
     vertices[0] = par_x1 - loc_ox;  // P0
     vertices[1] = par_y1 - loc_oy;
@@ -62,7 +60,7 @@ void draw(T_CONTEXT *par_context) {
     vertices[10] = par_x2 + loc_ox;  // P3
     vertices[11] = par_y2 + loc_oy;
 
-
+*/
 
         glClearColor(0.05f, 0.05f, 0.05f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
@@ -90,6 +88,25 @@ void draw(T_CONTEXT *par_context) {
         glDisableClientState(GL_VERTEX_ARRAY);
 
     return;
+}
+
+void draw2(T_CONTEXT *par_context) {
+    const GLfloat vertices[] = {
+        -1000.0f, -1000.0f,
+         1000.0f,  1000.0f
+    };
+
+    glClearColor(0.05f, 0.05f, 0.05f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT);
+
+    glColor3f(0.0f, 1.0f, 0.0f);
+    glLineWidth(1.0f);
+    glEnableClientState(GL_VERTEX_ARRAY);
+    glVertexPointer(2, GL_FLOAT, 0, vertices);
+    glDrawArrays(GL_LINES, 0, 2);
+    glDisableClientState(GL_VERTEX_ARRAY);
+
+    (void)par_context;
 }
 
 /*

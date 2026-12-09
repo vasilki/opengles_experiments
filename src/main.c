@@ -30,6 +30,7 @@ int main(int argc, char *argv[]) {
                 loc_runing = 0;
         }
         draw(&g_context);
+       // draw2(&g_context);
         SDL_GL_SwapWindow(g_context.window);
     }
 
