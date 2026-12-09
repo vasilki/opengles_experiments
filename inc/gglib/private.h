@@ -41,6 +41,11 @@ typedef struct
     int32_t size;
 }T_CLIPPING_STACK;
 
+typedef struct
+{
+    uint32_t dash_lenght;
+    uint32_t gap_lenght;
+}T_STIPPLE_PATTERN;
 
 typedef struct
 {
@@ -57,6 +62,7 @@ typedef struct
     uint8_t color[4]; //rgba
     uint32_t line_width; //толщина линии
     T_CLIPPING_STACK clipping_stack; //стек прямоугольников отсечения
+    T_STIPPLE_PATTERN stipple_pattern; //шаблон штриховки
 }T_GGLIB_CONTEXT;
 
 #define MAX(a,b) ((a) > (b) ? (a) : (b))

@@ -7,6 +7,8 @@ extern void ggInit(T_CONTEXT *par_context);
 extern void ggInitScene(void);
 
 extern void ggLine(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2);
+extern void ggDashedLine(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2,
+                         float_t par_dash_length, float_t par_gap_length);
 extern void ggColor(GLubyte par_red, GLubyte par_green, GLubyte par_blue, GLubyte par_alpha);
 extern void ggRectangle(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2);
 extern void ggRectangleFilled(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2);

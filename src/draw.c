@@ -22,7 +22,7 @@ void draw(T_CONTEXT *par_context) {
     ggRectangle(-100,-100,-50,-50);
 
     ggColor(35, 255, 255, 255);
-    ggLine(0,200,400,200);
+    ggDashedLine(0,200,400,200,12.0f,8.0f);
 
     ggColor(50, 20, 70, 255);
     ggRectangleFilled(100,100,150,150);
