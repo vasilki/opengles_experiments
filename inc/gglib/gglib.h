@@ -34,6 +34,7 @@ extern void ggSetAbsoluteAngle(float_t par_angle);
 extern void ggPushClipping(int32_t par_x, int32_t par_y, int32_t par_width, int32_t par_height);
 extern void ggPopClipping(void);
 extern void ggSetStipple(uint32_t par_dash_length, uint32_t par_gap_length);
+extern void ggSetStippleBitPattern(uint16_t par_bit_pattern, uint32_t par_pixels_per_bit);
 
 
 extern void ggDrawScene(void);

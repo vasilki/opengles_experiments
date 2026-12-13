@@ -38,6 +38,10 @@ void ggInit(T_CONTEXT *par_context)
     gg_context.verticies_number = 0;
     gg_context.indicies_number = 0;
     gg_context.clipping_stack.size = 0;
+    gg_context.stipple_pattern.dash_lenght = 0;
+    gg_context.stipple_pattern.gap_lenght = 0;
+    gg_context.stipple_pattern.bit_pattern = 0;
+    gg_context.stipple_pattern.pixels_per_bit = 0;
 
     return;
 }
@@ -55,6 +59,11 @@ void ggInitScene(void)
     gg_context.verticies_number = 0;
     gg_context.indicies_number = 0;
     gg_context.clipping_stack.size = 0;
+    gg_context.stipple_pattern.dash_lenght = 0;
+    gg_context.stipple_pattern.gap_lenght = 0;
+    gg_context.stipple_pattern.bit_pattern = 0;
+    gg_context.stipple_pattern.pixels_per_bit = 0;
+
 
     //SDL_GetWindowSize(gg_context.global_context.window, &loc_screensize[0], &loc_screensize[1]);
 

@@ -11,6 +11,7 @@
 #define K_MIN_CIRCLE_SEGMENTS 6
 #define K_MAX_CIRCLE_SEGMENTS 256
 #define K_MAX_CLIPPING_STACK_SIZE 32
+#define K_MAX_STIPPLE_BIT_PATTERN 0xFFFF
 
 typedef struct 
 {
@@ -43,8 +44,10 @@ typedef struct
 
 typedef struct
 {
-    uint32_t dash_lenght;
-    uint32_t gap_lenght;
+    float_t dash_lenght;
+    float_t gap_lenght;
+    uint16_t bit_pattern;
+    uint32_t pixels_per_bit;
 }T_STIPPLE_PATTERN;
 
 typedef struct
