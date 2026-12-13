@@ -166,36 +166,67 @@ void ggDashedLine(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2
 void ggDashedLine(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2,
                   float_t par_dash_length, float_t par_gap_length)
 {
-    float_t loc_dx = par_x2 - par_x1;
-    float_t loc_dy = par_y2 - par_y1;
-    float_t loc_length = sqrtf(loc_dx * loc_dx + loc_dy * loc_dy);
+    float_t loc_dx;
+    float_t loc_dy;
+    float_t loc_length;
+    float_t loc_unit_x;
+    float_t loc_unit_y;
+    float_t loc_position;    
+    float_t loc_dash_end;
+    float_t loc_x1;
+    float_t loc_y1;
+    float_t loc_x2;
+    float_t loc_y2;
+
+    loc_dx = par_x2 - par_x1;
+    loc_dy = par_y2 - par_y1;
+    loc_length = sqrtf(loc_dx * loc_dx + loc_dy * loc_dy);
 
     if (loc_length < 1e-6f)
-        return;
-
-    if (par_dash_length <= 0.0f || par_gap_length <= 0.0f)
     {
+        /*length is too small*/
+        return;
+    }
+    else
+    {
+        /*nothing to do*/
+    }
+
+    if ((par_dash_length <= 0.0f) || (par_gap_length <= 0.0f))
+    {
+        /*pattern is invalid, so draw straight line*/
         ggLine(par_x1, par_y1, par_x2, par_y2);
         return;
     }
-
-    float_t loc_unit_x = loc_dx / loc_length;
-    float loc_unit_y = loc_dy / loc_length;
-    float_t loc_cursor = 0.0f;
-
-    while (loc_cursor < loc_length)
+    else
     {
-        float_t loc_dash_end = loc_cursor + par_dash_length;
-        if (loc_dash_end > loc_length)
-            loc_dash_end = loc_length;
+        /*nothing to do*/
+    }
 
-        float_t loc_x1 = par_x1 + loc_unit_x * loc_cursor;
-        float_t loc_y1 = par_y1 + loc_unit_y * loc_cursor;
-        float_t loc_x2 = par_x1 + loc_unit_x * loc_dash_end;
-        float_t loc_y2 = par_y1 + loc_unit_y * loc_dash_end;
+    /*calculate unit vector */
+    loc_unit_x = loc_dx / loc_length;
+    loc_unit_y = loc_dy / loc_length;
+    loc_position = 0.0f;
+
+    while (loc_position < loc_length)
+    {
+        loc_dash_end = loc_position + par_dash_length;
+        if (loc_dash_end > loc_length)
+        {
+            loc_dash_end = loc_length;
+        }
+        else
+        {
+            /*nothing to do*/
+        }
+
+        loc_x1 = par_x1 + loc_unit_x * loc_position;
+        loc_y1 = par_y1 + loc_unit_y * loc_position;
+        loc_x2 = par_x1 + loc_unit_x * loc_dash_end;
+        loc_y2 = par_y1 + loc_unit_y * loc_dash_end;
 
         ggLine(loc_x1, loc_y1, loc_x2, loc_y2);
-        loc_cursor = loc_dash_end + par_gap_length;
+        loc_position = loc_dash_end + par_gap_length;
     }
 
     return;
