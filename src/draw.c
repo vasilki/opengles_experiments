@@ -25,7 +25,8 @@ void draw(T_CONTEXT *par_context) {
 
 //    ggSetStipple(10, 5);    
 //    ggSetStipple(10, 5);    
-    ggSetStippleBitPattern(0x1BA7, 10);
+//    ggSetStippleBitPattern(0x1BA7, 10);
+    ggSetStippleBitPattern(0x0F0F, 10);
     ggLine(0,200,400,200);
 
     ggColor(50, 20, 70, 255);

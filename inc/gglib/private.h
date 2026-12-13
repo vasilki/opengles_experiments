@@ -94,5 +94,8 @@ extern T_CLIPPING_RECTANGLE ggGetClippingRectangleForScissor(T_CLIPPING_RECTANGL
 
 extern void ggLineBase(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2);
 
+extern uint32_t ggGetNumberOfConsecutiveBits(uint32_t par_value, uint32_t par_start_bit, uint32_t par_max_bits);
+
+
 #endif /* GGLIB_PRIVATE_H_ */
 

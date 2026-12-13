@@ -196,3 +196,30 @@ void ggLineBase(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2)
 }
 
 
+
+uint32_t ggGetNumberOfConsecutiveBits(uint32_t par_value, uint32_t par_start_bit, uint32_t par_max_bits)
+{
+    uint32_t loc_count = 0;
+    uint32_t loc_bits_number = 0;
+    uint32_t loc_value = 1;
+
+    while((loc_count < par_max_bits) && (loc_value != 0))
+    {
+        loc_value = par_value & (1 << (par_start_bit + loc_count));
+        if(loc_value != 0)
+        {
+            loc_bits_number++;
+        }
+        else
+        {
+            /*nothing to do*/
+        }
+
+        loc_count++;
+    }
+
+    return loc_bits_number;
+}
+
+
+
