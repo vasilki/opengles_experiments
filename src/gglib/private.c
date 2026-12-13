@@ -139,4 +139,60 @@ T_CLIPPING_RECTANGLE ggGetClippingRectangleForScissor(T_CLIPPING_RECTANGLE par_r
     return loc_rect;
 }
 
+void ggLineBase(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2)
+{
+    T_VERTEX loc_vertex[4];
+    uint16_t loc_indicies[6] = {0,1,2,2,1,3};
+
+    // Вычисляем вектор направления отрезка.
+    float_t loc_dx = par_x2 - par_x1;
+    float_t loc_dy = par_y2 - par_y1;
+
+    float_t loc_length = sqrtf(loc_dx * loc_dx + loc_dy * loc_dy);
+
+    if (loc_length < 1e-6f || gg_context.line_width <= 0.0f)
+    {
+        return ;
+    }
+    else
+    {
+        /*nothing to do*/
+    }
+
+    // Единичный перпендикуляр к отрезку.
+    float_t loc_nx = -loc_dy / loc_length;
+    float_t loc_ny =  loc_dx / loc_length;
+
+    // Смещение на половину толщины.
+    float_t loc_ox = loc_nx * gg_context.line_width * 0.5f;
+    float_t loc_oy = loc_ny * gg_context.line_width * 0.5f;
+
+    // Порядок вершин для GL_TRIANGLE_STRIP.
+    loc_vertex[0].position[0] = par_x1 - loc_ox;  // P0
+    loc_vertex[0].position[1] = par_y1 - loc_oy;
+ 
+    loc_vertex[1].position[0] = par_x1 + loc_ox;  // P1
+    loc_vertex[1].position[1] = par_y1 + loc_oy;
+
+    loc_vertex[2].position[0] = par_x2 - loc_ox;  // P2
+    loc_vertex[2].position[1] = par_y2 - loc_oy;
+
+    loc_vertex[3].position[0] = par_x2 + loc_ox;  // P3
+    loc_vertex[3].position[1] = par_y2 + loc_oy;
+
+    for(int32_t loc_i = 0; loc_i < sizeof(loc_vertex)/sizeof(loc_vertex[0]); loc_i++)
+    {
+        loc_vertex[loc_i].rotate_angle = gg_context.rotate_angle;
+        loc_vertex[loc_i].scale[0] = gg_context.scale_vector[0];
+        loc_vertex[loc_i].scale[1] = gg_context.scale_vector[1];
+        loc_vertex[loc_i].translate[0] = gg_context.translate_vector[0];
+        loc_vertex[loc_i].translate[1] = gg_context.translate_vector[1];
+        memcpy(&loc_vertex[loc_i].color[0], &gg_context.color[0], sizeof(gg_context.color));
+    }
+
+    ggAddVerticiesAndIndicies(loc_vertex, sizeof(loc_vertex)/sizeof(loc_vertex[0]), loc_indicies, sizeof(loc_indicies)/sizeof(loc_indicies[0]));    
+   
+    return ;
+}
+
 

@@ -89,6 +89,7 @@ extern T_CLIPPING_RECTANGLE ggClippingRectangleIntersection(T_CLIPPING_RECTANGLE
 
 extern T_CLIPPING_RECTANGLE ggGetClippingRectangleForScissor(T_CLIPPING_RECTANGLE par_rect);
 
+extern void ggLineBase(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2);
 
 #endif /* GGLIB_PRIVATE_H_ */
 
