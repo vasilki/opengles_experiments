@@ -291,9 +291,11 @@ void ggCircle(float_t par_x, float_t par_y, float_t par_radius)
 void ggArc(float_t par_x, float_t par_y, float_t par_radius, float_t par_start_angle, float_t par_end_angle)
 {
     uint32_t loc_segments_number;
-    float_t loc_x;
-    float_t loc_y;
+    float_t loc_x[K_MAX_CIRCLE_SEGMENTS + 2];
+    float_t loc_y[K_MAX_CIRCLE_SEGMENTS + 2];
     float_t loc_angle;
+    uint32_t loc_i;
+
     
     if((par_end_angle >= 360.0f)&& (par_end_angle <= -360.0f))
     {
@@ -309,20 +311,12 @@ void ggArc(float_t par_x, float_t par_y, float_t par_radius, float_t par_start_a
 
         loc_angle = loc_angle / loc_segments_number;
 
-        for(uint32_t i = 0; i < loc_segments_number + 1; i++)
+        for(loc_i = 0; loc_i < loc_segments_number + 1; loc_i++)
         {
-            loc_x = par_x + par_radius * cosf(loc_angle * i);
-            loc_y = par_y + par_radius * sinf(loc_angle * i);
-
-            if(i > 0)
-            {
-                ggLine(loc_x, loc_y, par_x + par_radius * cosf(loc_angle * (i - 1)), par_y + par_radius * sinf(loc_angle * (i - 1)));
-            }
-            else
-            {
-                /*nothing to do*/
-            }
+            loc_x[loc_i] = par_x + par_radius * cosf(loc_angle * loc_i);
+            loc_y[loc_i] = par_y + par_radius * sinf(loc_angle * loc_i);
         }
+        ggPolyline(loc_x, loc_y, loc_i);
     }
 
     return;
@@ -692,19 +686,22 @@ void ggPartialRingFilled(float_t par_x, float_t par_y, float_t par_inner_radius,
 void ggEllipse(float_t par_x, float_t par_y, float_t par_semi_a, float_t par_semi_b)
 {
     uint32_t loc_segments_number;
+    uint32_t loc_i;
     float_t loc_angle;
+    float_t loc_x[K_MAX_CIRCLE_SEGMENTS + 2];
+    float_t loc_y[K_MAX_CIRCLE_SEGMENTS + 2];    
 
     loc_segments_number = ggCalculateCircleSegments((par_semi_a > par_semi_b) ? (2.0 *par_semi_a) : (2.0 * par_semi_b), 1.0f);
 
     loc_angle = 2.0f * 3.1415926f / loc_segments_number;
 
-    for(uint32_t i = 1; i < loc_segments_number + 1; i++)
+    for(loc_i = 0; loc_i < loc_segments_number; loc_i++)
     {
-        ggLine(par_x + par_semi_a * cosf(loc_angle * (i - 1)), 
-               par_y + par_semi_b * sinf(loc_angle * (i - 1)),
-               par_x + par_semi_a * cosf(loc_angle * i), 
-               par_y + par_semi_b * sinf(loc_angle * i));
+        loc_x[loc_i] = par_x + par_semi_a * cosf(loc_angle * loc_i);
+        loc_y[loc_i] = par_y + par_semi_b * sinf(loc_angle * loc_i);
     }
+
+    ggPolyline(loc_x, loc_y, loc_i);
 
     return;
 }
