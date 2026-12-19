@@ -199,8 +199,7 @@ uint32_t ggDashedLineByBitPattern(float_t par_x1, float_t par_y1, float_t par_x2
 
         if(par_bitpattern & (1 << loc_bit_number))
         {
-            loc_bit_number = ggGetNumberOfConsecutiveBits(par_bitpattern, loc_bit_number, sizeof(par_bitpattern) * 8 - loc_bit_number);
-            loc_dash_end = loc_position + par_pixels_per_bit * loc_bit_number;
+            loc_dash_end = loc_position + par_pixels_per_bit;
             if (loc_dash_end > loc_length)
             {
                 loc_dash_end = loc_length;
@@ -220,9 +219,9 @@ uint32_t ggDashedLineByBitPattern(float_t par_x1, float_t par_y1, float_t par_x2
         }
         else
         {
-            loc_bit_number++;
             loc_position += par_pixels_per_bit;
         }
+        loc_bit_number++;
     }
 
     return loc_bit_number = loc_bit_number % (sizeof(par_bitpattern) * 8);;
