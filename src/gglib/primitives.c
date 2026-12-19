@@ -5,6 +5,8 @@
 #include <math.h>
 
 
+void ggPolyline(float_t *par_x, float_t *par_y, uint32_t par_segments_number);
+
 void ggColor(GLubyte par_red, GLubyte par_green, GLubyte par_blue, GLubyte par_alpha)
 {
     gg_context.color[0] = par_red;
@@ -263,29 +265,25 @@ void ggRectangle(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2)
 void ggCircle(float_t par_x, float_t par_y, float_t par_radius)
 {
     uint32_t loc_segments_number;
-    float_t loc_x;
-    float_t loc_y;
+    uint32_t loc_i;
     float_t loc_angle;
+    float_t loc_x[K_MAX_CIRCLE_SEGMENTS + 2];
+    float_t loc_y[K_MAX_CIRCLE_SEGMENTS + 2];    
 
     loc_segments_number = ggCalculateCircleSegments(par_radius, 1.0f);
 
     loc_angle = 2.0f * 3.1415926f / loc_segments_number;
 
-    for(uint32_t i = 0; i < loc_segments_number; i++)
+    for(loc_i = 0; loc_i < loc_segments_number; loc_i++)
     {
-        loc_x = par_x + par_radius * cosf(loc_angle * i);
-        loc_y = par_y + par_radius * sinf(loc_angle * i);
-
-        if(i > 0)
-        {
-            ggLine(loc_x, loc_y, par_x + par_radius * cosf(loc_angle * (i - 1)), par_y + par_radius * sinf(loc_angle * (i - 1)));
-        }
-        else
-        {
-            /*nothing to do*/
-        }
+        loc_x[loc_i] = par_x + par_radius * cosf(loc_angle * loc_i);
+        loc_y[loc_i] = par_y + par_radius * sinf(loc_angle * loc_i);
     }
-    ggLine(par_x + par_radius, par_y, loc_x, loc_y);
+    loc_x[loc_i] = loc_x[0];
+    loc_y[loc_i] = loc_y[0];
+    loc_i++;
+
+    ggPolyline(loc_x, loc_y, loc_i);
 
     return;
 }
@@ -551,8 +549,8 @@ void ggPolygonStrip(float_t *par_x, float_t *par_y, uint32_t par_number)
 void ggCircleFilled(float_t par_x, float_t par_y, float_t par_radius)
 {
     uint32_t loc_segments_number;
-    static float_t loc_x[K_MAX_CIRCLE_SEGMENTS + 2];
-    static float_t loc_y[K_MAX_CIRCLE_SEGMENTS + 2];
+    float_t loc_x[K_MAX_CIRCLE_SEGMENTS + 2];
+    float_t loc_y[K_MAX_CIRCLE_SEGMENTS + 2];
     float_t loc_angle;
     uint32_t i;
 
@@ -578,8 +576,8 @@ void ggCircleFilled(float_t par_x, float_t par_y, float_t par_radius)
 void ggPartialCircleFilled(float_t par_x, float_t par_y, float_t par_radius, float_t par_start_angle, float_t par_end_angle)
 {
     uint32_t loc_segments_number;
-    static float_t loc_x[K_MAX_CIRCLE_SEGMENTS + 2];
-    static float_t loc_y[K_MAX_CIRCLE_SEGMENTS + 2];    
+    float_t loc_x[K_MAX_CIRCLE_SEGMENTS + 2];
+    float_t loc_y[K_MAX_CIRCLE_SEGMENTS + 2];    
     float_t loc_angle;
     uint32_t i;
     
@@ -614,8 +612,8 @@ void ggPartialCircleFilled(float_t par_x, float_t par_y, float_t par_radius, flo
 void ggRingFilled(float_t par_x, float_t par_y, float_t par_inner_radius, float_t par_outer_radius)
 {
     uint32_t loc_segments_number;
-    static float_t loc_x[2 * (K_MAX_CIRCLE_SEGMENTS + 2)];
-    static float_t loc_y[2 * (K_MAX_CIRCLE_SEGMENTS + 2)];
+    float_t loc_x[2 * (K_MAX_CIRCLE_SEGMENTS + 2)];
+    float_t loc_y[2 * (K_MAX_CIRCLE_SEGMENTS + 2)];
     float_t loc_angle;
     uint32_t i,j;
 
@@ -651,8 +649,8 @@ void ggPartialRingFilled(float_t par_x, float_t par_y, float_t par_inner_radius,
 {
     float_t loc_angle;
     uint32_t loc_segments_number;
-    static float_t loc_x[2 * (K_MAX_CIRCLE_SEGMENTS + 2)];
-    static float_t loc_y[2 * (K_MAX_CIRCLE_SEGMENTS + 2)];
+    float_t loc_x[2 * (K_MAX_CIRCLE_SEGMENTS + 2)];
+    float_t loc_y[2 * (K_MAX_CIRCLE_SEGMENTS + 2)];
     uint32_t i,j;
 
 
@@ -715,8 +713,8 @@ void ggEllipse(float_t par_x, float_t par_y, float_t par_semi_a, float_t par_sem
 void ggEllipseFilled(float_t par_x, float_t par_y, float_t par_semi_a, float_t par_semi_b)
 {
     uint32_t loc_segments_number;
-    static float_t loc_x[K_MAX_CIRCLE_SEGMENTS + 2];
-    static float_t loc_y[K_MAX_CIRCLE_SEGMENTS + 2];
+    float_t loc_x[K_MAX_CIRCLE_SEGMENTS + 2];
+    float_t loc_y[K_MAX_CIRCLE_SEGMENTS + 2];
     float_t loc_angle;
     uint32_t i;
 

@@ -32,11 +32,14 @@ void draw(T_CONTEXT *par_context) {
     ggLine(0,200,400,200);
 
     ggPolyline(loc_x, loc_y, 5);
-/*
+
     ggColor(50, 20, 70, 255);
     ggRectangleFilled(100,100,150,150);
 
     ggColor(255, 255, 255, 255);
+
+    ggSetStippleBitPattern(0, 0);
+    ggSetStippleBitPattern(0x0F0F, 10);
     ggCircle(-200, 0, 200);
 
    // ggPolygonFan(loc_x, loc_y, 5);
@@ -53,7 +56,7 @@ void draw(T_CONTEXT *par_context) {
 
 
 
-    ggColor(255, 255, 255, 255);*/
+    ggColor(255, 255, 255, 255);
     /*
     ggRingFilled(0,0,50,100);
 
