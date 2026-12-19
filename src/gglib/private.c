@@ -220,6 +220,40 @@ uint32_t ggGetNumberOfConsecutiveBits(uint32_t par_value, uint32_t par_start_bit
 
     return loc_bits_number;
 }
+/*
+uint32_t ggGetNumberOfCurrentBit(uint32_t par_length, uint32_t par_pixels_per_bit, uint32_t par_max_bits)
+{
+    uint32_t loc_value;
+
+    loc_value = par_length % (par_pixels_per_bit * par_max_bits);
+    loc_value = loc_value / par_pixels_per_bit;
+
+    return loc_value;
+}
+*/
+
+uint32_t ggGetBitPattern(uint32_t par_dash_length, uint32_t par_gap_length, uint32_t par_max_bits)
+{
+    uint32_t loc_value;
+    uint32_t loc_pixels_per_bit;
+
+    if(par_dash_length == 0 || par_gap_length == 0 || par_max_bits == 0 || par_max_bits > 32)
+    {
+        loc_value = 0xFFFFFFFF;
+    }
+    else
+    {
+        loc_value = 0;
+        loc_pixels_per_bit = (par_dash_length + par_gap_length) / par_max_bits;
+        for(uint32_t loc_i = 0; loc_i < par_dash_length / loc_pixels_per_bit; loc_i++)
+        {
+            loc_value = loc_value | (1 << loc_i);
+        }
+    }
+
+    return loc_value;
+}
+
 
 
 

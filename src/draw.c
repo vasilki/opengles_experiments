@@ -8,6 +8,8 @@
 void draw(T_CONTEXT *par_context) {
 
     int32_t i;
+    float_t loc_x[5] = {0.0f, 0.0f, 20.0f, 50.0f, 60.0f};
+    float_t loc_y[5] = {0.0f, 50.0f, 50.0f, 30.0f, 20.0f};
     
     ggInitScene();
 
@@ -29,16 +31,15 @@ void draw(T_CONTEXT *par_context) {
     ggSetStippleBitPattern(0x0F0F, 10);
     ggLine(0,200,400,200);
 
+    ggPolyline(loc_x, loc_y, 5);
+/*
     ggColor(50, 20, 70, 255);
     ggRectangleFilled(100,100,150,150);
 
     ggColor(255, 255, 255, 255);
     ggCircle(-200, 0, 200);
 
-    float_t loc_x[5] = {0.0f, 0.0f, 20.0f, 50.0f, 60.0f};
-    float_t loc_y[5] = {0.0f, 50.0f, 50.0f, 30.0f, 20.0f};
-
-    ggPolygonFan(loc_x, loc_y, 5);
+   // ggPolygonFan(loc_x, loc_y, 5);
 
     ggPushClipping(200, 0, 50, 50);
 
@@ -52,7 +53,7 @@ void draw(T_CONTEXT *par_context) {
 
 
 
-    ggColor(255, 255, 255, 255);
+    ggColor(255, 255, 255, 255);*/
     /*
     ggRingFilled(0,0,50,100);
 

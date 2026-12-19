@@ -144,8 +144,8 @@ void ggDashedLine(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2
     return;
 }
 
-void ggDashedLineByBitPattern(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2,
-                  uint16_t par_bitpattern, uint32_t par_pixels_per_bit)
+uint32_t ggDashedLineByBitPattern(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2,
+                  uint16_t par_bitpattern, uint32_t par_pixels_per_bit, uint32_t par_start_bit)
 {
     float_t loc_dx;
     float_t loc_dy;
@@ -167,18 +167,18 @@ void ggDashedLineByBitPattern(float_t par_x1, float_t par_y1, float_t par_x2, fl
     if (loc_length < 1e-6f)
     {
         /*length is too small*/
-        return;
+        return 0;
     }
     else
     {
         /*nothing to do*/
     }
 
-    if ((par_bitpattern == 0) || (par_bitpattern == K_MAX_STIPPLE_BIT_PATTERN))
+    if ((par_bitpattern == 0) || (par_bitpattern == K_MAX_STIPPLE_BIT_PATTERN) || (par_start_bit >= sizeof(par_bitpattern) * 8))
     {
         /*pattern is invalid, so draw straight line*/
         ggLineBase(par_x1, par_y1, par_x2, par_y2);
-        return;
+        return 0;
     }
     else
     {
@@ -189,7 +189,7 @@ void ggDashedLineByBitPattern(float_t par_x1, float_t par_y1, float_t par_x2, fl
     loc_unit_x = loc_dx / loc_length;
     loc_unit_y = loc_dy / loc_length;
     loc_position = 0.0f;
-    loc_bit_number = 0;
+    loc_bit_number = par_start_bit;
 
     while (loc_position < loc_length)
     {
@@ -223,7 +223,7 @@ void ggDashedLineByBitPattern(float_t par_x1, float_t par_y1, float_t par_x2, fl
         }
     }
 
-    return;
+    return loc_bit_number = loc_bit_number % (sizeof(par_bitpattern) * 8);;
 }
 
 
@@ -235,7 +235,7 @@ void ggLine(float_t par_x1, float_t par_y1, float_t par_x2, float_t par_y2)
     }
     else if(gg_context.stipple_pattern.bit_pattern > 0 && gg_context.stipple_pattern.pixels_per_bit > 0)
     {
-        ggDashedLineByBitPattern(par_x1, par_y1, par_x2, par_y2, gg_context.stipple_pattern.bit_pattern, gg_context.stipple_pattern.pixels_per_bit);
+        ggDashedLineByBitPattern(par_x1, par_y1, par_x2, par_y2, gg_context.stipple_pattern.bit_pattern, gg_context.stipple_pattern.pixels_per_bit, 0);
     }
     else
     {
@@ -393,15 +393,41 @@ void ggPartialRing(float_t par_x, float_t par_y, float_t par_inner_radius, float
     return;
 }
 
+void ggDashedPolylineByPattern(float_t *par_x, float_t *par_y, uint32_t par_number, uint16_t par_bitpattern, uint32_t par_pixels_per_bit)
+{
+    float_t loc_sum_length = 0;
+    uint32_t loc_bit_number = 0;
+ 
+    for(uint32_t loc_i = 0; loc_i < par_number - 1; loc_i++)
+    {
+        loc_bit_number = ggDashedLineByBitPattern(par_x[loc_i], par_y[loc_i], par_x[loc_i + 1], par_y[loc_i + 1], par_bitpattern, par_pixels_per_bit, loc_bit_number);
+    }
+    
+    return;
+}
 
 
 void ggPolyline(float_t *par_x, float_t *par_y, uint32_t par_number)
 {
-    for(uint32_t loc_i = 0; loc_i < par_number - 1; loc_i++)
+    uint32_t loc_bit_pattern;
+
+    if(gg_context.stipple_pattern.dash_lenght > 0 && gg_context.stipple_pattern.gap_lenght > 0)
     {
-        ggLine(par_x[loc_i], par_y[loc_i], par_x[loc_i + 1], par_y[loc_i + 1]);
+        loc_bit_pattern = ggGetBitPattern(gg_context.stipple_pattern.dash_lenght, gg_context.stipple_pattern.gap_lenght, 16);
+        ggDashedPolylineByPattern(par_x, par_y, par_number, loc_bit_pattern, 16);    
     }
-    
+    else if(gg_context.stipple_pattern.bit_pattern > 0 && gg_context.stipple_pattern.pixels_per_bit > 0)
+    {
+        ggDashedPolylineByPattern(par_x, par_y, par_number, gg_context.stipple_pattern.bit_pattern, gg_context.stipple_pattern.pixels_per_bit);    
+    }
+    else
+    {
+        for(uint32_t loc_i = 0; loc_i < par_number - 1; loc_i++)
+        {
+            ggLine(par_x[loc_i], par_y[loc_i], par_x[loc_i + 1], par_y[loc_i + 1]);
+        }
+    }
+
     return;
 }
 

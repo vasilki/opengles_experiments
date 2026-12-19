@@ -96,6 +96,9 @@ extern void ggLineBase(float_t par_x1, float_t par_y1, float_t par_x2, float_t p
 
 extern uint32_t ggGetNumberOfConsecutiveBits(uint32_t par_value, uint32_t par_start_bit, uint32_t par_max_bits);
 
+extern uint32_t ggGetBitPattern(uint32_t par_dash_length, uint32_t par_gap_length, uint32_t par_max_bits);
+
+//extern uint32_t ggGetNumberOfCurrentBit(uint32_t par_length, uint32_t par_pixels_per_bit, uint32_t par_max_bits);
 
 #endif /* GGLIB_PRIVATE_H_ */
 
