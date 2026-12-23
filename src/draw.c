@@ -5,12 +5,17 @@
 #include <SDL.h>
 #include "gglib.h"
 
+void draw_pfd();
+
 void draw(T_CONTEXT *par_context) {
 
     int32_t i;
     float_t loc_x[5] = {0.0f, 0.0f, 20.0f, 50.0f, 60.0f};
     float_t loc_y[5] = {0.0f, 50.0f, 50.0f, 30.0f, 20.0f};
     
+    draw_pfd();
+    return;
+
     ggInitScene();
 
     ggSetWidth (2);
@@ -80,10 +85,70 @@ void draw(T_CONTEXT *par_context) {
     return;
 }
 
+void draw_pfd()
+{
+    float_t loc_pitch = 45.0;
+    int32_t loc_radius_pfd = 250;
+    float_t loc_x[100];
+    float_t loc_y[100];
+    float_t loc_length;
+    float_t loc_kat_a;
+    float_t loc_kat_b;
+    static uint32_t loc_start = 1;
 
 
+    ggInitScene();
+    ggSetWidth(2);
+    ggPushClipping(-200, -250, 400, 500);
+
+    ggColor(19, 146, 240, 255);
+    ggPartialCircleFilled(0, 0, loc_radius_pfd, 0, 180);
+
+    ggColor(227, 124, 32, 255);
+    ggPartialCircleFilled(0, 0, loc_radius_pfd, 180, 360);
+
+    ggColor(255, 255, 255, 255);
+    ggLine(250, 3 * loc_pitch,-250, 3 * loc_pitch);
 
 
+    loc_x[0] = -250 + 250;
+    loc_y[0] = 3 * loc_pitch + 3;
+    loc_x[1] = -30 - loc_pitch/10;
+    loc_y[1] = (float_t)-loc_radius_pfd;
+    loc_x[2] = 30 + loc_pitch/10;
+    loc_y[2] = (float_t)-loc_radius_pfd;
+
+    ggColor(158, 86, 22, 255);
+    ggPolygonStrip(loc_x, loc_y, 3);
+
+    loc_x[0] = -250 + 250;
+    loc_y[0] = 3 * loc_pitch - 2;
+    loc_x[1] = -30 - loc_pitch/10;
+    loc_y[1] = (float_t)loc_radius_pfd;
+    loc_x[2] = 30 + loc_pitch/10;
+    loc_y[2] = (float_t)loc_radius_pfd;
+
+    ggColor(14, 11, 242, 255);
+    ggPolygonStrip(loc_x, loc_y, 3);
+
+    ggPopClipping();    
+    ggDrawScene();
+
+    return;
+}
+
+
+/*
+    loc_x[1] = loc_x[0] + loc_radius_pfd * cosf((270-15) * M_PI / 180);
+    loc_y[1] = loc_y[0] + loc_radius_pfd * sinf((270-15) * M_PI / 180);
+
+    loc_x[2] = loc_x[0] + loc_radius_pfd * cosf((270+15) * M_PI / 180);
+    loc_y[2] = loc_y[0] + loc_radius_pfd * sinf((270+15) * M_PI / 180);
+   
+    loc_length = sqrtf(0 + (loc_radius_pfd - loc_y[0])*(loc_radius_pfd - loc_y[0]));
+    loc_kat_b = loc_length;
+    loc_kat_a = loc_kat_b * tanf(15 * M_PI / 180);
+*/
 
 
 
