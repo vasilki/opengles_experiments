@@ -21,10 +21,6 @@ void draw(T_CONTEXT *par_context) {
         ggLine(10 + i*10, 10, 50 + i*10, 50);
     }
     ggColor(50, 128, 0, 255);
-    ggRectangle(-100,-100,-50,-50);
-
-    ggColor(35, 255, 255, 255);
-
 //    ggSetStipple(10, 5);    
 //    ggSetStipple(10, 5);    
 //    ggSetStippleBitPattern(0x1BA7, 10);
@@ -32,6 +28,10 @@ void draw(T_CONTEXT *par_context) {
   //  ggLine(0,200,400,200);
 
  //   ggPolyline(loc_x, loc_y, 5);
+    ggRectangle(-100,-100,-50,-50);
+
+    ggColor(35, 255, 255, 255);
+
 
     ggColor(50, 20, 70, 255);
     ggRectangleFilled(100,100,150,150);
