@@ -8,7 +8,10 @@
 #include "types.h"
 #include "shader.h"
 #include "gglib.h"
+#include <ft2build.h>
+#include FT_FREETYPE_H
 
+FT_Error init_freetype();
 
 int init(T_CONTEXT *par_context) {
     GLuint loc_SDL_error = 0;
@@ -95,6 +98,85 @@ int init(T_CONTEXT *par_context) {
 
     ggInit(par_context);
 
+
+
+
+
+    loc_SDL_error = init_freetype();
+
     return 0;
 }
+
+
+FT_Error init_freetype()
+{
+    FT_Library loc_library;
+    FT_Face loc_face;
+
+    // Инициализация FreeType.
+    FT_Error loc_error = FT_Init_FreeType(&loc_library);
+
+    if (loc_error)
+    {
+        printf("FT_Init_FreeType failed: %d\n", loc_error);
+        return 1;
+    }
+
+    // Открываем файл шрифта.
+    loc_error = FT_New_Face(
+        loc_library,
+        "C:/Windows/Fonts/LiberationMono-Regular.ttf",
+        0,
+        &loc_face
+    );
+
+    if (loc_error)
+    {
+        printf("FT_New_Face failed: %d\n", loc_error);
+        FT_Done_FreeType(loc_library);
+        return 1;
+    }
+
+    // Устанавливаем размер символов: 24 пикселя.
+    loc_error = FT_Set_Pixel_Sizes(loc_face, 0, 24);
+
+    if (loc_error)
+    {
+        printf("FT_Set_Pixel_Sizes failed: %d\n", loc_error);
+        FT_Done_Face(loc_face);
+        FT_Done_FreeType(loc_library);
+        return 1;
+    }
+
+    // Загружаем символ A и выполняем растеризацию.
+    loc_error = FT_Load_Char(loc_face, 'A', FT_LOAD_RENDER);
+
+    if (loc_error)
+    {
+        printf("FT_Load_Char failed: %d\n", loc_error);
+    }
+    else
+    {
+        FT_GlyphSlot glyph = loc_face->glyph;
+
+        printf("Bitmap: %d x %d\n",
+               glyph->bitmap.width,
+               glyph->bitmap.rows);
+
+        printf("Advance: %ld\n",
+               glyph->advance.x);
+
+        printf("Bearing X: %d\n",
+               glyph->bitmap_left);
+
+        printf("Bearing Y: %d\n",
+               glyph->bitmap_top);
+    }
+
+    FT_Done_Face(loc_face);
+    FT_Done_FreeType(loc_library);
+
+    return loc_error ? 1 : 0;
+}
+
 
