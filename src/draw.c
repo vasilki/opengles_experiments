@@ -136,129 +136,88 @@ void draw_pfd_arc_cover_zone(float_t par_center_fan_x, float_t par_center_fan_y,
     return;
 }
 
-void draw_pfd_semi_sphere(float_t par_center_x, float_t par_center_y, float_t par_pitch, float_t par_radius_pfd, uint32_t par_up_down)
-{
-    if(par_up_down == 0)
-    {
-        ggPartialCircleFilled(par_center_x, par_center_y, par_radius_pfd, 0, 180);
-        if(par_pitch < 0)
-        {
-            ggRectangleFilled(par_center_x - par_radius_pfd,
-                        par_center_y, 
-                        par_center_x + par_radius_pfd, 
-                        par_center_y - par_pitch);
-        }
-        else
-        {
-            /*nothing to do*/
-        }
-    }
-    else
-    {
-        ggPartialCircleFilled(par_center_x, par_center_y, par_radius_pfd, 180, 360);
-        if(par_pitch > 0)
-        {
-            ggRectangleFilled(par_center_x - par_radius_pfd,
-                        par_center_y, 
-                        par_center_x + par_radius_pfd, 
-                        par_center_y - par_pitch);
-        }
-        else
-        {
-            /*nothing to do*/
-        }
-    }
-
-    return;
-}
 
 void draw_pfd()
 {
-    static float_t loc_pitch = -90.0;
+    static float_t loc_pitch = 90.0;
     static float_t loc_roll = -45.0;
     int32_t loc_radius_pfd = 250;
-    float_t loc_x[K_MAX_PFD_ARC_VERTICIES];
-    float_t loc_y[K_MAX_PFD_ARC_VERTICIES];
+    float_t loc_x[10];
+    float_t loc_y[10];
     float_t loc_top_x[K_MAX_PFD_ARC_VERTICIES];
     float_t loc_top_y[K_MAX_PFD_ARC_VERTICIES];
     float_t loc_bottom_x[K_MAX_PFD_ARC_VERTICIES];
     float_t loc_bottom_y[K_MAX_PFD_ARC_VERTICIES];
     uint32_t loc_verticies_number = 0;
+    int32_t loc_i;
 
-    float_t loc_length;
-    float_t loc_kat_a;
-    float_t loc_kat_b;
-    static uint32_t loc_start = 1;
-
+    /*compute the vertices of the arc  */
     draw_get_pfd_arc_verticies(0,0,loc_radius_pfd,110,loc_top_x,loc_top_y,loc_bottom_x,loc_bottom_y,120, &loc_verticies_number);
 
     ggInitScene();
     ggSetWidth(2);
     ggPushClipping(-200, -250, 400, 500);
 
+    /*rotate PFD-circle by roll */
     ggSetAbsoluteAngle(loc_roll);
 
-    if(loc_pitch < 0)
-    {
-        ggColor(227, 124, 32, 255);    
-        draw_pfd_semi_sphere(0,0,loc_pitch, (float_t)loc_radius_pfd, 1);    
-        ggColor(19, 146, 240, 255);
-        draw_pfd_semi_sphere(0,0,loc_pitch, (float_t)loc_radius_pfd, 0);    
-    }
-    else
-    {
-        ggColor(19, 146, 240, 255);
-        draw_pfd_semi_sphere(0,0,loc_pitch, (float_t)loc_radius_pfd, 0);    
-        ggColor(227, 124, 32, 255);    
-        draw_pfd_semi_sphere(0,0,loc_pitch, (float_t)loc_radius_pfd, 1);    
-    }
+    /*brown part*/
+    ggColor(227, 124, 32, 255);    
+    ggRectangleFilled(-300,-300, 300, -loc_pitch);
+    /*blue part*/
+    ggColor(19, 146, 240, 255);
+    ggRectangleFilled(-300,300, 300, -loc_pitch);
+
+    /*separation mark */
     ggColor(255, 255, 255, 255);
     ggLine(250, -loc_pitch,-250, -loc_pitch);
 
+    /*brown triangle */
     loc_x[0] = -250 + 250;
     loc_y[0] = -loc_pitch;
     loc_x[1] = -30 - (-loc_pitch)/10;
     loc_y[1] = (float_t)-loc_radius_pfd;
     loc_x[2] = 30 + (-loc_pitch)/10;
     loc_y[2] = (float_t)-loc_radius_pfd;
-
     ggColor(158, 86, 22, 255);
     ggPolygonStrip(loc_x, loc_y, 3);
 
+    /*blue triangle */
     loc_x[0] = -250 + 250;
     loc_y[0] = -loc_pitch;
     loc_x[1] = -30 - (-loc_pitch)/10;
     loc_y[1] = (float_t)loc_radius_pfd;
     loc_x[2] = 30 + (-loc_pitch)/10;
     loc_y[2] = (float_t)loc_radius_pfd;
-
     ggColor(14, 11, 242, 255);
     ggPolygonStrip(loc_x, loc_y, 3);
 
+    /*draw marks*/
+    ggColor(255, 255, 255, 255);
+    for(loc_i=-300; loc_i < 30; loc_i++)
+    {
+        ggLine(-30,loc_i * 10, 30, loc_i * 10);
+    }
+
     ggSetAbsoluteAngle(0);
 
-
-//    draw_get_pfd_arc_verticies(0,0,loc_radius_pfd,110,loc_top_x,loc_top_y,loc_bottom_x,loc_bottom_y,120, &loc_verticies_number);
-
-    ggColor(255, 255, 255, 255);
-    ggPolyline(loc_top_x, loc_top_y, loc_verticies_number);
-    ggPolyline(loc_bottom_x, loc_bottom_y, loc_verticies_number);
-
+    /*crop PFD-Circle by arch span*/
     draw_pfd_arc_cover_zone(0, 500, loc_top_x, loc_top_y, loc_verticies_number);
     draw_pfd_arc_cover_zone(0, -500, loc_bottom_x, loc_bottom_y, loc_verticies_number);
 
     ggPopClipping();    
     ggDrawScene();
 
+
     if(loc_pitch < 70)
     {
-        //loc_pitch++;
+        loc_pitch++;
     }
     else
     {
-       // loc_pitch = -50;
+        loc_pitch = -50;
     }
-/*
+
     if(loc_roll < 70)
     {
         loc_roll++;
@@ -267,72 +226,10 @@ void draw_pfd()
     {
         loc_roll = -50;
     }    
-    loc_roll++;*/
+    loc_roll++;
 
     return;
 }
 
 
-/*
-    loc_x[1] = loc_x[0] + loc_radius_pfd * cosf((270-15) * M_PI / 180);
-    loc_y[1] = loc_y[0] + loc_radius_pfd * sinf((270-15) * M_PI / 180);
 
-    loc_x[2] = loc_x[0] + loc_radius_pfd * cosf((270+15) * M_PI / 180);
-    loc_y[2] = loc_y[0] + loc_radius_pfd * sinf((270+15) * M_PI / 180);
-   
-    loc_length = sqrtf(0 + (loc_radius_pfd - loc_y[0])*(loc_radius_pfd - loc_y[0]));
-    loc_kat_b = loc_length;
-    loc_kat_a = loc_kat_b * tanf(15 * M_PI / 180);
-*/
-
-
-
-/*
-
-
-
-
-
-void draw2(T_CONTEXT *par_context) {
-
-    const GLfloat loc_vertices[] = {
-        0.0f,  0.5f, 0.0f,  // верхняя вершина
-        -0.5f, -0.5f, 0.0f,  // нижняя левая
-        0.5f, -0.5f, 0.0f   // нижняя правая
-    };
-    GLint loc_position;
-    GLuint loc_width, loc_height;
-
-    SDL_GetWindowSize(par_context->window, &loc_width, &loc_height);
-
-    p_glViewport(0, 0, loc_width, loc_height);
-
-    p_glClearColor(0.1f, 0.1f, 0.15f, 1.0f);
-    p_glClear(GL_COLOR_BUFFER_BIT);
-
-    p_glUseProgram(par_context->shaderPrograms[0].shaderProgramID);
-
-    loc_position = p_glGetAttribLocation(par_context->shaderPrograms[0].shaderProgramID, "position");
-
-    if (loc_position < 0) {
-        printf("Attribute 'position' not found\n");
-        return;
-    }
-
-    p_glEnableVertexAttribArray((GLuint)loc_position);
-
-    p_glVertexAttribPointer(
-        (GLuint)loc_position, // индекс атрибута
-        3,                   // три компонента: x, y, z
-        GL_FLOAT,            // тип каждой компоненты
-        GL_FALSE,            // не нормализовать
-        0,                   // шаг между вершинами
-        loc_vertices             // адрес данных
-    );    
-
-    p_glDrawArrays(GL_TRIANGLES, 0, 3);
-
-    return;
-}
-
-*/
