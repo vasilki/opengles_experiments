@@ -165,7 +165,7 @@ static void ggDrawArrays()
     loc_position = p_glGetAttribLocation(gg_context.global_context.shaderPrograms[0].shaderProgramID, "color");
 
     if (loc_position < 0) {
-        printf("Attribute 'translate_y' not found\n");
+        printf("Attribute 'color' not found\n");
         return;
     }
 

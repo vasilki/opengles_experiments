@@ -593,32 +593,35 @@ void ggPartialCircleFilled(float_t par_x, float_t par_y, float_t par_radius, flo
     uint32_t loc_segments_number;
     float_t loc_x[K_MAX_CIRCLE_SEGMENTS + 2];
     float_t loc_y[K_MAX_CIRCLE_SEGMENTS + 2];    
+    float_t loc_start_angle;
     float_t loc_angle;
     uint32_t i;
     
-    if((par_end_angle >= 360.0f)&& (par_end_angle <= -360.0f))
+    loc_start_angle = ggNormalizeAngle(par_start_angle);
+    loc_angle = ggNormalizeAngle(par_end_angle);
+    loc_angle = fabs(loc_angle - loc_start_angle);
+
+    if(loc_angle >= 360.0f)
     {
         ggCircleFilled(par_x, par_y, par_radius);
     }
     else
     {
-        loc_angle = ggNormalizeAngle(par_start_angle);
-        loc_angle = fabs(par_end_angle - loc_angle);
+
+        loc_start_angle = ggGradToRad(loc_start_angle);
         loc_angle = ggGradToRad(loc_angle);
         loc_segments_number = ggCalculateCircleSegments(par_radius, 1.0f);
         loc_angle = loc_angle / loc_segments_number;
 
         loc_x[0] = par_x;
         loc_y[0] = par_y;
-        for(i = 0; i < loc_segments_number; i++)
+        for(i = 0; i < loc_segments_number + 1; i++)
         {
-            loc_x[i + 1] = par_x + par_radius * cosf(loc_angle * i);
-            loc_y[i + 1] = par_y + par_radius * sinf(loc_angle * i);
+            loc_x[i + 1] = par_x + par_radius * cosf(loc_angle * i + loc_start_angle);
+            loc_y[i + 1] = par_y + par_radius * sinf(loc_angle * i + loc_start_angle);
         }
-        loc_x[i] = par_x + par_radius;
-        loc_y[i] = par_y;
 
-        ggPolygonFan(loc_x, loc_y, loc_segments_number + 1);
+        ggPolygonFan(loc_x, loc_y, loc_segments_number + 2);
     }
 
     return;
